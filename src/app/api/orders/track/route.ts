@@ -4,6 +4,12 @@ import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rateLimit"
 import { trackOrderSchema } from "@/lib/validation";
 import { internalError } from "@/lib/http";
 import { normalizePkPhone, toPublicOrder } from "@/lib/publicOrder";
+import { createOrderAccessToken } from "@/lib/orderAccess";
+
+// The caller already proved order number + phone, so we hand back the signed link token.
+function publicOrderWithToken(order: Parameters<typeof toPublicOrder>[0]) {
+  return { ...toPublicOrder(order), accessToken: createOrderAccessToken(order.orderNumber) };
+}
 
 async function lookupOrder(orderNumber: string, phone: string) {
   const last10 = normalizePkPhone(phone);
@@ -60,7 +66,7 @@ export async function GET(req: NextRequest) {
         { status: 404 }
       );
     }
-    return NextResponse.json({ order: toPublicOrder(order) });
+    return NextResponse.json({ order: publicOrderWithToken(order) });
   } catch (err) {
     return internalError("Order tracking error:", err);
   }
@@ -90,7 +96,7 @@ export async function POST(req: NextRequest) {
         { status: 404 }
       );
     }
-    return NextResponse.json({ order: toPublicOrder(order) });
+    return NextResponse.json({ order: publicOrderWithToken(order) });
   } catch (err) {
     return internalError("Order tracking POST error:", err);
   }

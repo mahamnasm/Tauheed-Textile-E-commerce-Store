@@ -13,9 +13,9 @@ export interface CdnConfig {
 
 export const DEFAULT_CDN_CONFIG: CdnConfig = {
   provider: "CLOUDINARY",
-  cloudinaryCloudName: "nidk4xo1",
-  cloudinaryApiKey: "718146665431332",
-  cloudinaryApiSecret: "yNIuChoRxyQM5EogD8K75VEhNn4",
+  cloudinaryCloudName: "",
+  cloudinaryApiKey: "",
+  cloudinaryApiSecret: "",
   cloudinaryUploadPreset: "",
   imgbbApiKey: "",
 };
@@ -93,9 +93,12 @@ async function uploadToCloudinary(
   config: CdnConfig,
   options: { filename: string; mimeType: string; folder?: string }
 ): Promise<string> {
-  const cloudName = config.cloudinaryCloudName.trim() || "nidk4xo1";
-  const apiKey = config.cloudinaryApiKey.trim() || "718146665431332";
-  const apiSecret = config.cloudinaryApiSecret.trim() || "yNIuChoRxyQM5EogD8K75VEhNn4";
+  const cloudName = config.cloudinaryCloudName.trim();
+  const apiKey = config.cloudinaryApiKey.trim();
+  const apiSecret = config.cloudinaryApiSecret.trim();
+  if (!cloudName || (!apiSecret && !config.cloudinaryUploadPreset)) {
+    throw new Error("Cloudinary credentials are not configured.");
+  }
   const isVideo = options.mimeType.startsWith("video/") || options.filename.endsWith(".mp4");
   const folder = options.folder || "tauheed-textile/products";
 

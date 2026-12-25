@@ -22,6 +22,7 @@ import { useCart } from "@/context/CartContext";
 
 interface OrderDetail {
   orderNumber: string;
+  accessToken?: string;
   customerName: string;
   phone: string;
   email?: string | null;
@@ -316,7 +317,7 @@ export default function AccountPage() {
                       <div className="text-left sm:text-right">
                         <p className="font-serif font-bold text-base text-brand-950">Rs. {ord.total.toLocaleString()}</p>
                         <Link
-                          href={`/order-confirmation/${ord.orderNumber}`}
+                          href={`/order-confirmation/${ord.orderNumber}${ord.accessToken ? `?t=${ord.accessToken}` : ""}`}
                           className="text-gold-700 hover:text-gold-800 font-bold inline-flex items-center gap-1 mt-1 text-xs"
                         >
                           <span>View Official Invoice</span>

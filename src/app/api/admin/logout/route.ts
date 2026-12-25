@@ -20,7 +20,10 @@ export async function POST() {
   );
 }
 
-export async function GET(request: Request) {
-  const url = new URL("/admin/login", request.url);
-  return clearAdminCookie(NextResponse.redirect(url));
+// Reject GET so cross-site images/links cannot force-logout an admin (CSRF).
+export async function GET() {
+  return NextResponse.json(
+    { success: false, error: "Method Not Allowed. Use POST to log out." },
+    { status: 405, headers: { Allow: "POST" } }
+  );
 }

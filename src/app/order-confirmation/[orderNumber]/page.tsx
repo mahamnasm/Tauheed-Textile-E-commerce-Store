@@ -2,8 +2,11 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { CheckCircle, Truck, Package, Phone, ArrowRight, ShieldCheck, MapPin, ExternalLink, FileCheck, AlertCircle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { verifyOrderAccessToken } from "@/lib/orderAccess";
+import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from "@/lib/adminSession";
 
 export const revalidate = 0;
 
@@ -11,10 +14,25 @@ interface OrderConfirmationProps {
   params: {
     orderNumber: string;
   };
+  searchParams?: {
+    t?: string;
+  };
 }
 
-export default async function OrderConfirmationPage({ params }: OrderConfirmationProps) {
+export default async function OrderConfirmationPage({ params, searchParams }: OrderConfirmationProps) {
   const { orderNumber } = params;
+
+  // Access control: the page is only for the buyer (signed link token) or a logged-in admin.
+  let isAdmin = false;
+  try {
+    const adminToken = cookies().get(ADMIN_COOKIE_NAME)?.value;
+    isAdmin = Boolean(await verifyAdminSessionToken(adminToken));
+  } catch {
+    isAdmin = false;
+  }
+  if (!isAdmin && !verifyOrderAccessToken(orderNumber, searchParams?.t)) {
+    notFound();
+  }
 
   const order = await prisma.order.findUnique({
     where: { orderNumber },

@@ -357,4 +357,6 @@ model AbandonedCart {
   lastActiveAt DateTime @default(now())
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  @@index([lastActiveAt])
 }

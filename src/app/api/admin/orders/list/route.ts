@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/requireAdmin";
 import { internalError } from "@/lib/http";
+import { createOrderAccessToken } from "@/lib/orderAccess";
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
@@ -48,7 +49,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      orders,
+      orders: orders.map((o) => ({ ...o, accessToken: createOrderAccessToken(o.orderNumber) })),
       pagination: {
         total,
         page,

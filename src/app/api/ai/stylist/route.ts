@@ -33,8 +33,10 @@ export async function POST(req: NextRequest) {
 
     const { query, message, history } = validation.data;
     const finalQuery = (query || message || "").trim();
+    // Prevent prompt injection: do not trust client-supplied assistant messages
+    const safeHistory = history.filter((item) => item.role === "user");
 
-    const aiResult = await generateStylistResponse(finalQuery, history);
+    const aiResult = await generateStylistResponse(finalQuery, safeHistory);
 
     // Fetch full product models for recommended IDs
     let products: unknown[] = [];

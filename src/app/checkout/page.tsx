@@ -78,7 +78,7 @@ export default function CheckoutPage() {
 
   // Payment method calculations:
   // COD: 4% service tax applied
-  // Advance payment: 4% tax waived + Flat 5% Off applied
+  // Advance payment: 4% tax waived + Flat 2% Off applied
   const isAdvancePayment = paymentMethod === "BANK_TRANSFER" || paymentMethod === "JAZZCASH" || paymentMethod === "EASYPAISA";
   const codTax = paymentMethod === "COD" ? Math.round(cartSubtotal * 0.04) : 0;
   const advanceDiscount = isAdvancePayment ? Math.round(cartSubtotal * 0.02) : 0;
@@ -256,7 +256,7 @@ export default function CheckoutPage() {
       }
 
       clearCart();
-      router.push(`/order-confirmation/${data.orderNumber}`);
+      router.push(data.confirmationPath || `/order-confirmation/${data.orderNumber}`);
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to place order. Please try again.");
     } finally {
@@ -284,7 +284,7 @@ export default function CheckoutPage() {
           Complete Your Order
         </h1>
         <p className="text-xs text-[#6B6259] mt-1">
-          Fast nationwide dispatch • Free delivery on Rs. 10,000+ • Flat 5% off on Advance Payments
+          Fast nationwide dispatch • Free delivery on Rs. 10,000+ • Flat 2% off on Advance Payments
         </p>
       </div>
 
@@ -470,12 +470,12 @@ export default function CheckoutPage() {
                     Pay in cash to courier rider upon delivery. Standard 4% courier handling fee applies to COD parcels.
                   </p>
                   <p className="text-[10px] text-[#1A6B3C] font-semibold mt-1">
-                    💡 Tip: Switch to Bank Transfer or EasyPaisa/JazzCash to save <strong>Rs. {totalPotentialSavings.toLocaleString()}</strong> (0% COD Fee + Flat 5% OFF)!
+                    💡 Tip: Switch to Bank Transfer or EasyPaisa/JazzCash to save <strong>Rs. {totalPotentialSavings.toLocaleString()}</strong> (0% COD Fee + Flat 2% OFF)!
                   </p>
                 </div>
               </label>
 
-              {/* Option 2: Bank Transfer (Flat 5% OFF, No 4% Tax) */}
+              {/* Option 2: Bank Transfer (Flat 2% OFF, No 4% Tax) */}
               <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                 paymentMethod === "BANK_TRANSFER"
                   ? "border-[#7A6652] bg-[#F8F5F0] ring-1 ring-[#7A6652]"
@@ -496,11 +496,11 @@ export default function CheckoutPage() {
                       Direct Bank Transfer (Meezan / HBL / Faysal)
                     </span>
                     <span className="text-[11px] font-bold text-[#1A6B3C] bg-[#E8F5E9] border border-[#A5D6A7] px-2 py-0.5 rounded">
-                      FLAT 5% OFF + 0% COD TAX
+                      FLAT 2% OFF + 0% COD TAX
                     </span>
                   </div>
                   <p className="text-[11px] text-[#6B6259] mt-1">
-                    Transfer directly to our official corporate account. 4% COD tax is waived, plus you get <strong className="text-[#1A6B3C]">Flat 5% OFF</strong> instantly applied!
+                    Transfer directly to our official corporate account. 4% COD tax is waived, plus you get <strong className="text-[#1A6B3C]">Flat 2% OFF</strong> instantly applied!
                   </p>
 
                   {paymentMethod === "BANK_TRANSFER" && (
@@ -659,7 +659,7 @@ export default function CheckoutPage() {
                 </div>
               </label>
 
-              {/* Option 3: JazzCash / EasyPaisa (Flat 5% OFF, No 4% Tax) */}
+              {/* Option 3: JazzCash / EasyPaisa (Flat 2% OFF, No 4% Tax) */}
               <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                 paymentMethod === "JAZZCASH" || paymentMethod === "EASYPAISA"
                   ? "border-[#7A6652] bg-[#F8F5F0] ring-1 ring-[#7A6652]"
@@ -680,11 +680,11 @@ export default function CheckoutPage() {
                       JazzCash / EasyPaisa Mobile Wallet
                     </span>
                     <span className="text-[11px] font-bold text-[#1A6B3C] bg-[#E8F5E9] border border-[#A5D6A7] px-2 py-0.5 rounded">
-                      FLAT 5% OFF + 0% COD TAX
+                      FLAT 2% OFF + 0% COD TAX
                     </span>
                   </div>
                   <p className="text-[11px] text-[#6B6259] mt-1">
-                    Send to our registered mobile account <span className="font-bold text-[#171717]">0340 0262732</span>. Enjoy <strong className="text-[#1A6B3C]">Flat 5% discount</strong> and zero COD tax!
+                    Send to our registered mobile account <span className="font-bold text-[#171717]">0340 0262732</span>. Enjoy <strong className="text-[#1A6B3C]">Flat 2% discount</strong> and zero COD tax!
                   </p>
 
                   {(paymentMethod === "JAZZCASH" || paymentMethod === "EASYPAISA") && (
@@ -928,7 +928,7 @@ export default function CheckoutPage() {
               {advanceDiscount > 0 && (
                 <div className="flex justify-between text-[#1A6B3C] font-semibold bg-[#E8F5E9] px-2.5 py-1 rounded">
                   <span className="flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" /> Flat 5% Advance Payment Discount
+                    <Sparkles className="w-3.5 h-3.5" /> Flat 2% Advance Payment Discount
                   </span>
                   <span>-Rs. {advanceDiscount.toLocaleString()}</span>
                 </div>

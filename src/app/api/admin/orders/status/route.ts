@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { requireFulfillmentStaff } from "@/lib/requireAdmin";
 import { internalError, jsonError, firstZodMessage } from "@/lib/http";
 import { z } from "zod";
 
@@ -13,7 +13,7 @@ const updateOrderStatusSchema = z.object({
 });
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireAdmin(req);
+  const auth = await requireFulfillmentStaff(req);
   if (!auth.ok) return auth.response;
 
   try {

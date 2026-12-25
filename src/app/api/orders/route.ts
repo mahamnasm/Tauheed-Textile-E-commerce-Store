@@ -6,6 +6,7 @@ import { firstZodMessage, zodFieldErrors, internalError } from "@/lib/http";
 import { randomInt } from "crypto";
 import { calculateShippingQuote, inferItemWeightKg } from "@/lib/shipping";
 import { isCouponExpired } from "@/lib/coupon";
+import { createOrderAccessToken, orderConfirmationPath } from "@/lib/orderAccess";
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
@@ -19,7 +20,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
     const validationResult = createOrderSchema.safeParse(body);
     if (!validationResult.success) {
       return NextResponse.json(
@@ -321,6 +327,8 @@ export async function POST(req: NextRequest) {
       success: true,
       orderNumber: order.orderNumber,
       orderId: order.id,
+      accessToken: createOrderAccessToken(order.orderNumber),
+      confirmationPath: orderConfirmationPath(order.orderNumber),
       whatsappUrl: notificationStatus?.whatsappUrl,
       verifiedTotal: calculatedTotal,
     });

@@ -29,13 +29,20 @@ const nextConfig = {
     unoptimized: false,
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [
+      // Only your own Cloudinary account + the fallback demo/CDN hosts are allowed
+      // (previously "**" let anyone use /_next/image as an open image proxy).
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: 'res.cloudinary.com',
+        pathname: '/nidk4xo1/**',
       },
       {
-        protocol: 'http',
-        hostname: '**',
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.ibb.co',
       },
     ],
   },

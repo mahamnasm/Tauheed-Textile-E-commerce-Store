@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { sendAdminOrderEmail } from "@/lib/adminOrderEmailService";
+import { orderConfirmationPath } from "@/lib/orderAccess";
 
 export interface WhatsAppApiConfig {
   enabled: boolean;
@@ -193,7 +194,9 @@ export function formatOrderMessage(template: string, order: any): string {
     : "• Luxury Apparel Selection";
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://tauheedtextile.com";
-  const trackingLink = `${appUrl}/order-confirmation/${order.orderNumber}`;
+  const trackingLink = order.orderNumber
+    ? `${appUrl}${orderConfirmationPath(order.orderNumber)}`
+    : `${appUrl}/track-order`;
 
   return template
     .replace(/{customer_name}/g, order.customerName || "Valued Customer")

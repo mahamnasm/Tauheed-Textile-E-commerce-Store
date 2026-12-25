@@ -1,4 +1,17 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const { mockUploadStream } = vi.hoisted(() => ({
+  mockUploadStream: vi.fn(),
+}));
+
+vi.mock("cloudinary", () => ({
+  v2: {
+    config: vi.fn(),
+    uploader: {
+      upload_stream: mockUploadStream,
+    },
+  },
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -6,9 +19,9 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: vi.fn().mockResolvedValue({
         value: JSON.stringify({
           provider: "CLOUDINARY",
-          cloudinaryCloudName: "nidk4xo1",
-          cloudinaryApiKey: "718146665431332",
-          cloudinaryApiSecret: "yNIuChoRxyQM5EogD8K75VEhNn4",
+          cloudinaryCloudName: "test-cloud",
+          cloudinaryApiKey: "test-api-key",
+          cloudinaryApiSecret: "test-api-secret",
         }),
       }),
       upsert: vi.fn().mockResolvedValue({}),
@@ -19,19 +32,33 @@ vi.mock("@/lib/prisma", () => ({
 import { uploadMediaToCdn, DEFAULT_CDN_CONFIG, getCdnConfig } from "../src/lib/cdnService";
 
 describe("Permanent Media Cloudinary CDN Service", () => {
-  it("should have valid Cloudinary CDN configuration defaults", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUploadStream.mockImplementation((_opts: unknown, cb: (err: unknown, result?: { secure_url: string }) => void) => {
+      return {
+        end: () => {
+          cb(null, {
+            secure_url: "https://res.cloudinary.com/test-cloud/image/upload/v1/tauheed-textile/test/sample.png",
+          });
+        },
+      };
+    });
+  });
+
+  it("should not ship hardcoded Cloudinary credentials in defaults", () => {
     expect(DEFAULT_CDN_CONFIG.provider).toBe("CLOUDINARY");
-    expect(DEFAULT_CDN_CONFIG.cloudinaryCloudName).toBe("nidk4xo1");
-    expect(DEFAULT_CDN_CONFIG.cloudinaryApiKey).toBe("718146665431332");
+    expect(DEFAULT_CDN_CONFIG.cloudinaryCloudName).toBe("");
+    expect(DEFAULT_CDN_CONFIG.cloudinaryApiKey).toBe("");
+    expect(DEFAULT_CDN_CONFIG.cloudinaryApiSecret).toBe("");
   });
 
-  it("should retrieve active Cloudinary configuration", async () => {
+  it("should retrieve active Cloudinary configuration from store", async () => {
     const config = await getCdnConfig();
-    expect(config.cloudinaryCloudName).toBe("nidk4xo1");
-    expect(config.cloudinaryApiKey).toBe("718146665431332");
+    expect(config.cloudinaryCloudName).toBe("test-cloud");
+    expect(config.cloudinaryApiKey).toBe("test-api-key");
   });
 
-  it("should upload media buffer to Cloudinary CDN and return secure HTTPS URL", async () => {
+  it("should upload media buffer via mocked Cloudinary CDN and return secure HTTPS URL", async () => {
     const testPngBase64 =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
     const testBuffer = Buffer.from(testPngBase64, "base64");
@@ -42,8 +69,9 @@ describe("Permanent Media Cloudinary CDN Service", () => {
       folder: "tauheed-textile/test",
     });
 
+    expect(mockUploadStream).toHaveBeenCalledTimes(1);
     expect(result.provider).toBe("CLOUDINARY");
-    expect(result.url).toContain("res.cloudinary.com/nidk4xo1");
+    expect(result.url).toContain("res.cloudinary.com/test-cloud");
     expect(result.url).toMatch(/^https:\/\//);
   });
 });

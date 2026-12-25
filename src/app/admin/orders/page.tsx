@@ -86,7 +86,7 @@ export default function AdminOrdersPage() {
     }
 
     const appUrl = typeof window !== "undefined" ? window.location.origin : "https://tauheedtextile.com";
-    const trackingLink = `${appUrl}/order-confirmation/${order.orderNumber}`;
+    const trackingLink = `${appUrl}/order-confirmation/${order.orderNumber}${order.accessToken ? `?t=${order.accessToken}` : ""}`;
 
     const message = `Assalam-o-Alaikum ${order.customerName || "Valued Customer"}! 🌸
 

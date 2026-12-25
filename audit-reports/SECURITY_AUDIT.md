@@ -12,7 +12,7 @@
 |---|---|---|
 | Admin Session Cookie (`adminSession.ts`) | **PASS** | HMAC-SHA256, `httpOnly: true`, `sameSite: "strict"`, `secure` in prod, `timingSafeCompare`. |
 | Middleware Protection (`src/middleware.ts`) | **PASS** | Protects `/admin/*`, `/api/admin/*`, `/api/orders/csv`, `/api/products/csv`, `/api/ai/config|caption|copywriter`. |
-| Git Secret Scan (`git log`, `git grep`) | **PASS** | `.env` never committed; `re_` match in `AdminOrderNotificationConfigModal.tsx:520,526` is placeholder text only. |
+| Git Secret Scan (`git log`, `git grep`) | **FAIL (corrected)** | `.env` never committed, but a Cloudinary API secret is hardcoded in `src/lib/cdnService.ts` and `tests/cdn-service.test.ts` in a public repo. The original scan only checked a few key formats and missed it. See `PENTEST_REPORT.md` PT-01. |
 | Order Tracking IDOR Protection (`orders/track`) | **PASS** | Requires matching `orderNumber` + last 10 digits of `guestPhone`; sanitized via `toPublicOrder()`. |
 | Dependency Vulnerabilities (`npm audit --omit=dev`) | **FAIL** | 9 vulnerabilities (1 Critical, 4 High, 4 Moderate). |
 | Cron Auth (`api/cron/auto-seo`) | **FAIL** | Auth skipped if `CRON_SECRET` env var is absent. |

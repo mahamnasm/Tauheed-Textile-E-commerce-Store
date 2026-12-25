@@ -97,7 +97,14 @@ export const createReviewSchema = z.object({
   rating: z.number().int().min(1).max(5).optional(),
   title: z.string().max(120).optional(),
   comment: z.string().min(8).max(2000).trim(),
-  imageUrl: z.string().max(400000).optional(),
+  imageUrl: z
+    .string()
+    .max(400000)
+    .refine(
+      (val) => !val || val.startsWith("/") || val.startsWith("https://") || val.startsWith("data:image/"),
+      { message: "Image must be a valid image upload or HTTPS URL" }
+    )
+    .optional(),
 });
 
 export const categoryMutationSchema = z.object({

@@ -6,11 +6,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, User, KeyRound, Eye, EyeOff, ShieldCheck, ArrowRight, AlertCircle, ShieldAlert } from "lucide-react";
 import toast from "react-hot-toast";
+import { safeInternalPath } from "@/lib/safeRedirect";
 
 function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get("redirect") || "/admin";
+  const redirectUrl = safeInternalPath(searchParams.get("redirect"), "/admin");
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

@@ -10,7 +10,19 @@ import {
 import { requireAdmin } from "@/lib/requireAdmin";
 import { internalError, jsonError } from "@/lib/http";
 
-// GET current WhatsApp and Business Email configurations
+const SECRET_MASK = "••••";
+
+function maskSecret(value?: string | null): string {
+  if (!value || !value.trim()) return "";
+  const trimmed = value.trim();
+  return `${SECRET_MASK}${trimmed.slice(-4)}`;
+}
+
+function isMaskedSecret(value?: unknown): boolean {
+  return typeof value === "string" && value.startsWith(SECRET_MASK);
+}
+
+// GET current WhatsApp and Business Email configurations (secrets masked)
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
@@ -23,15 +35,23 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      whatsappConfig,
-      emailConfig,
+      whatsappConfig: {
+        ...whatsappConfig,
+        apiKeyToken: maskSecret(whatsappConfig.apiKeyToken),
+      },
+      emailConfig: {
+        ...emailConfig,
+        resendApiKey: maskSecret(emailConfig.resendApiKey),
+        brevoApiKey: maskSecret(emailConfig.brevoApiKey),
+        smtpPass: maskSecret(emailConfig.smtpPass),
+      },
     });
   } catch (error: unknown) {
     return internalError("GET /api/admin/notifications/config error:", error);
   }
 }
 
-// POST: Save configurations
+// POST: Save configurations (preserves stored secrets when masked value is sent back unchanged)
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
@@ -44,10 +64,28 @@ export async function POST(req: NextRequest) {
     let updatedEmail = null;
 
     if (whatsappConfig) {
-      updatedWa = await saveWhatsAppConfig(whatsappConfig);
+      const sanitizedWa = { ...whatsappConfig };
+      if (isMaskedSecret(sanitizedWa.apiKeyToken)) {
+        delete sanitizedWa.apiKeyToken;
+      }
+      const savedWa = await saveWhatsAppConfig(sanitizedWa);
+      updatedWa = {
+        ...savedWa,
+        apiKeyToken: maskSecret(savedWa.apiKeyToken),
+      };
     }
     if (emailConfig) {
-      updatedEmail = await saveBusinessEmailConfig(emailConfig);
+      const sanitizedEmail = { ...emailConfig };
+      if (isMaskedSecret(sanitizedEmail.resendApiKey)) delete sanitizedEmail.resendApiKey;
+      if (isMaskedSecret(sanitizedEmail.brevoApiKey)) delete sanitizedEmail.brevoApiKey;
+      if (isMaskedSecret(sanitizedEmail.smtpPass)) delete sanitizedEmail.smtpPass;
+      const savedEmail = await saveBusinessEmailConfig(sanitizedEmail);
+      updatedEmail = {
+        ...savedEmail,
+        resendApiKey: maskSecret(savedEmail.resendApiKey),
+        brevoApiKey: maskSecret(savedEmail.brevoApiKey),
+        smtpPass: maskSecret(savedEmail.smtpPass),
+      };
     }
 
     return NextResponse.json({

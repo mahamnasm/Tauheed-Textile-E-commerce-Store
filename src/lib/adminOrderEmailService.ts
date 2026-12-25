@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
+import { orderConfirmationPath } from "@/lib/orderAccess";
 
 export const DEFAULT_ADMIN_GMAIL = "usama.buisness.usama@gmail.com";
 
@@ -142,7 +143,7 @@ export function buildAdminOrderHtmlEmail(payload: AdminOrderEmailPayload): {
   const codAmountToCollect = isAdvancePayment ? 0 : total;
   const appUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://tauheed-textile.vercel.app";
   const adminOrderUrl = `${appUrl}/admin/orders`;
-  const trackingUrl = `${appUrl}/order-confirmation/${orderNumber}`;
+  const trackingUrl = `${appUrl}${orderConfirmationPath(orderNumber)}`;
   const whatsappCustomerUrl = `https://wa.me/${phoneInfo.intl}?text=${encodeURIComponent(
     `Assalam-o-Alaikum ${customerName}! 🌸\nTauheed Textile se rabta kar rahe hain aapke order #${orderNumber} ke silsilay mein.`
   )}`;
@@ -513,7 +514,7 @@ export function buildCustomerOrderHtmlEmail(payload: AdminOrderEmailPayload): {
   const phoneInfo = cleanPhoneNumber(guestPhone);
   const isAdvancePayment = ["BANK_TRANSFER", "JAZZCASH", "EASYPAISA"].includes(paymentMethod.toUpperCase());
   const appUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://tauheed-textile.vercel.app";
-  const trackingUrl = `${appUrl}/order-confirmation/${orderNumber}`;
+  const trackingUrl = `${appUrl}${orderConfirmationPath(orderNumber)}`;
   const whatsappUrl = `https://wa.me/923400262732?text=${encodeURIComponent(
     `Assalam-o-Alaikum Tauheed Textile! 🌸 Mera order #${orderNumber} confirm ho chuka hai.`
   )}`;
