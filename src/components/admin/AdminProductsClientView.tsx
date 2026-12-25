@@ -436,6 +436,7 @@ export default function AdminProductsClientView({
       setTitle("");
       setSku("");
       setBarcode("");
+      setVideoUrl("");
       setBasePrice("");
       setComparePrice("");
       setCostPrice("");
@@ -450,6 +451,11 @@ export default function AdminProductsClientView({
       setLowStockThreshold("5");
       setStatus("ACTIVE");
       setIsLimitedEdition(false);
+      setIsBestSeller(false);
+      setIsFeatured(false);
+      setIsSale(false);
+      setIsPreOrder(false);
+      setPreOrderDate("");
       setModelSpecs("");
       setCrossSellIds("");
       setImages([]);
@@ -936,6 +942,8 @@ export default function AdminProductsClientView({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <button
             onClick={() => {
+              setVideoUrl("");
+              setSeoManuallyEdited(false);
               if (!sku.trim()) setSku(generateArticleSku(categoryId, title));
               setIsModalOpen(true);
             }}
