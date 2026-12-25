@@ -521,7 +521,7 @@ export default function CategoriesClientView({
                     <span>{uploadingCatImg ? "Uploading..." : "Upload Photo"}</span>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
                       disabled={uploadingCatImg}
                       onChange={handleUploadCatImage}
                       className="hidden"

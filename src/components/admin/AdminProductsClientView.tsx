@@ -1494,12 +1494,44 @@ export default function AdminProductsClientView({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                    <label
+                      htmlFor="edit-gallery-upload-top"
+                      className="flex-1 sm:flex-none justify-center cursor-pointer px-3.5 py-2.5 bg-brand-900 hover:bg-black text-sand-50 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md transition-all"
+                    >
+                      <ImageIcon className="w-4 h-4 text-gold-400" /> Gallery
+                    </label>
+                    <input
+                      id="edit-gallery-upload-top"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      multiple
+                      disabled={uploadingEditPC}
+                      onChange={handleEditPCFileUpload}
+                      className="hidden"
+                    />
+
+                    <label
+                      htmlFor="edit-camera-upload-top"
+                      className="flex-1 sm:flex-none justify-center cursor-pointer px-3.5 py-2.5 bg-gold-600 hover:bg-gold-500 text-brand-950 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all"
+                    >
+                      <span>📷 Camera</span>
+                    </label>
+                    <input
+                      id="edit-camera-upload-top"
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      disabled={uploadingEditPC}
+                      onChange={handleEditPCFileUpload}
+                      className="hidden"
+                    />
+
                     <label
                       htmlFor="edit-pc-image-upload-top"
-                      className="cursor-pointer px-3 py-1.5 bg-brand-900 hover:bg-black text-sand-50 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md transition-all"
+                      className="cursor-pointer px-3 py-2.5 bg-white hover:bg-sand-100 border border-sand-300 text-brand-900 rounded-xl text-xs font-bold flex items-center gap-1 transition-all"
                     >
-                      <Upload className="w-3.5 h-3.5 text-gold-400" /> Upload Photos
+                      <Upload className="w-3.5 h-3.5" /> Files
                     </label>
                     <input
                       id="edit-pc-image-upload-top"
@@ -1514,9 +1546,9 @@ export default function AdminProductsClientView({
                     <button
                       type="button"
                       onClick={() => setEditImages((prev) => [...prev, ""])}
-                      className="px-3 py-1.5 bg-sand-200 hover:bg-sand-300 text-brand-900 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                      className="px-3 py-2.5 bg-sand-200 hover:bg-sand-300 text-brand-900 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" /> + URL Slot
+                      <Plus className="w-3.5 h-3.5" /> URL
                     </button>
                   </div>
                 </div>
@@ -2711,12 +2743,44 @@ export default function AdminProductsClientView({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                    <label
+                      htmlFor="gallery-image-upload-top"
+                      className="flex-1 sm:flex-none justify-center cursor-pointer px-3.5 py-2.5 bg-brand-900 hover:bg-black text-sand-50 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md transition-all"
+                    >
+                      <ImageIcon className="w-4 h-4 text-gold-400" /> Gallery
+                    </label>
+                    <input
+                      id="gallery-image-upload-top"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      multiple
+                      disabled={uploadingPC}
+                      onChange={handlePCFileUpload}
+                      className="hidden"
+                    />
+
+                    <label
+                      htmlFor="camera-image-upload-top"
+                      className="flex-1 sm:flex-none justify-center cursor-pointer px-3.5 py-2.5 bg-gold-600 hover:bg-gold-500 text-brand-950 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all"
+                    >
+                      <span>📷 Camera</span>
+                    </label>
+                    <input
+                      id="camera-image-upload-top"
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      disabled={uploadingPC}
+                      onChange={handlePCFileUpload}
+                      className="hidden"
+                    />
+
                     <label
                       htmlFor="pc-image-upload-top"
-                      className="cursor-pointer px-3.5 py-1.5 bg-brand-900 hover:bg-black text-sand-50 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md transition-all"
+                      className="cursor-pointer px-3 py-2.5 bg-white hover:bg-sand-100 border border-sand-300 text-brand-900 rounded-xl text-xs font-bold flex items-center gap-1 transition-all"
                     >
-                      <Upload className="w-3.5 h-3.5 text-gold-400" /> 📱 Upload Photos
+                      <Upload className="w-3.5 h-3.5" /> Files
                     </label>
                     <input
                       id="pc-image-upload-top"
@@ -2731,9 +2795,9 @@ export default function AdminProductsClientView({
                     <button
                       type="button"
                       onClick={handleAddImageSlot}
-                      className="px-3 py-1.5 bg-sand-200 hover:bg-sand-300 text-brand-900 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                      className="px-3 py-2.5 bg-sand-200 hover:bg-sand-300 text-brand-900 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" /> URL Slot
+                      <Plus className="w-3.5 h-3.5" /> URL
                     </button>
                   </div>
                 </div>
