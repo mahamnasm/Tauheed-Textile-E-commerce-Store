@@ -2,7 +2,10 @@ import { MetadataRoute } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tauheedtextile.com";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_BASE_URL ||
+    "https://tauheedtextile.pk";
 
   // Static routes
   const staticRoutes: MetadataRoute.Sitemap = [

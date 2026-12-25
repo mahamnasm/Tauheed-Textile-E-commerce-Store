@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { verifyCouponSchema } from "@/lib/validation";
+import { isCouponExpired } from "@/lib/coupon";
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
@@ -42,6 +43,13 @@ export async function POST(req: NextRequest) {
     if (!coupon.isActive) {
       return NextResponse.json(
         { success: false, error: `Coupon code '${cleanCode}' is no longer active.` },
+        { status: 400 }
+      );
+    }
+
+    if (isCouponExpired(coupon.expiresAt)) {
+      return NextResponse.json(
+        { success: false, error: `Coupon code '${cleanCode}' has expired.` },
         { status: 400 }
       );
     }

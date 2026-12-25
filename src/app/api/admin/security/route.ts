@@ -75,11 +75,12 @@ export async function POST(request: NextRequest) {
       const isValid = verifyOwnerKey(ownerKey);
 
       if (!isValid) {
+        const keyLen = typeof ownerKey === "string" ? ownerKey.trim().length : 0;
         await logSecurityEvent(
           ip,
           session.username,
           "FAILED_PIN",
-          `Unauthorized attempt to unlock Owner Code Shield with key: "${ownerKey}".`,
+          `Unauthorized attempt to unlock Owner Code Shield (submitted key length: ${keyLen}).`,
           userAgent
         );
         return NextResponse.json(

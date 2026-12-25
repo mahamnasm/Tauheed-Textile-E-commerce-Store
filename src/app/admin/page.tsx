@@ -18,11 +18,17 @@ export default async function AdminDashboardPage() {
       prisma.order.findMany({
         include: { items: true },
         orderBy: { createdAt: "desc" },
-        take: 50,
+        take: 100,
       }),
       prisma.productVariant.findMany({
-        select: { stockQuantity: true },
-        take: 1000,
+        where: { stockQuantity: { lte: 15 } },
+        include: {
+          product: {
+            select: { title: true, sku: true, lowStockThreshold: true },
+          },
+        },
+        orderBy: { stockQuantity: "asc" },
+        take: 50,
       }),
       prisma.bankTransferProof.findMany({
         where: { status: "PENDING" },
@@ -45,7 +51,25 @@ export default async function AdminDashboardPage() {
   const totalOrders = (orders || []).length;
   const codOrdersCount = (orders || []).filter((o) => o.paymentMethod === "COD").length;
   const prepaidOrdersCount = (orders || []).filter((o) => o.paymentMethod !== "COD").length;
-  const lowStockCount = (variants || []).filter((v) => (v.stockQuantity ?? 0) <= 5).length;
+  
+  // Date-based revenue calculations (Daily, Monthly, Average Order Value)
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dailyOrders = (orders || []).filter((o) => new Date(o.createdAt) >= startOfToday);
+  const dailyRevenue = dailyOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthlyOrders = (orders || []).filter((o) => new Date(o.createdAt) >= startOfMonth);
+  const monthlyRevenue = monthlyOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+
+  const averageOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+
+  // Low stock calculation grounded in product.lowStockThreshold
+  const lowStockItems = (variants || []).filter(
+    (v) => (v.stockQuantity ?? 0) <= (v.product?.lowStockThreshold ?? 5)
+  );
+  const lowStockCount = lowStockItems.length;
+
   const pendingBankProofsCount = (bankProofs || []).length;
   const recentOrders = (orders || []).slice(0, 6);
 
@@ -53,9 +77,15 @@ export default async function AdminDashboardPage() {
     <AdminDashboardClientView
       totalRevenue={totalRevenue}
       totalOrders={totalOrders}
+      dailyRevenue={dailyRevenue}
+      dailyOrdersCount={dailyOrders.length}
+      monthlyRevenue={monthlyRevenue}
+      monthlyOrdersCount={monthlyOrders.length}
+      averageOrderValue={averageOrderValue}
       codOrdersCount={codOrdersCount}
       prepaidOrdersCount={prepaidOrdersCount}
       lowStockCount={lowStockCount}
+      lowStockItems={lowStockItems}
       pendingBankProofsCount={pendingBankProofsCount}
       recentOrders={recentOrders}
       latestSecurityAlert={latestSecurityAlert}

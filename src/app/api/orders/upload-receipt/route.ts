@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
+import { hasValidMagicBytes } from "@/lib/fileMagic";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,12 @@ export async function POST(req: NextRequest) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    if (!hasValidMagicBytes(buffer, ext)) {
+      return NextResponse.json(
+        { error: "Invalid file contents. Please upload a genuine JPG, PNG, WEBP image, or PDF receipt." },
+        { status: 400 }
+      );
+    }
     const mime = file.type || "image/jpeg";
     const dataUrl = `data:${mime};base64,${buffer.toString("base64")}`;
 

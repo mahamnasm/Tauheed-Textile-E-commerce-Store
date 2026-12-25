@@ -5,6 +5,8 @@ import crypto from "crypto";
 import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { optimizeImageBuffer } from "@/lib/imageProcessor";
 import { uploadMediaToCdn } from "@/lib/cdnService";
+import { requireAdmin } from "@/lib/requireAdmin";
+import { hasValidMagicBytes } from "@/lib/fileMagic";
 
 const ALLOWED_ADMIN_EXTENSIONS = new Set([
   ".jpg",
@@ -25,6 +27,9 @@ const ALLOWED_ADMIN_MIME_TYPES = new Set([
 ]);
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
+
   const ip = getClientIp(req);
 
   // Rate Limiting
@@ -82,6 +87,13 @@ export async function POST(req: NextRequest) {
       const bytes = await file.arrayBuffer();
       let finalBuffer: Buffer<ArrayBufferLike> = Buffer.from(bytes);
       let finalExt = rawExt;
+
+      if (!hasValidMagicBytes(Buffer.from(bytes), rawExt)) {
+        return NextResponse.json(
+          { error: `File '${file.name || rawExt}' failed content signature verification.` },
+          { status: 400 }
+        );
+      }
 
       // Automatically optimize image uploads through Sharp pipeline
       if (rawExt !== ".mp4") {

@@ -4,6 +4,8 @@ import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rateLimit"
 import { createOrderSchema } from "@/lib/validation";
 import { firstZodMessage, zodFieldErrors, internalError } from "@/lib/http";
 import { randomInt } from "crypto";
+import { calculateShippingQuote, inferItemWeightKg } from "@/lib/shipping";
+import { isCouponExpired } from "@/lib/coupon";
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
@@ -77,10 +79,20 @@ export async function POST(req: NextRequest) {
         salePrice: true,
         basePrice: true,
         costPrice: true,
+        weight: true,
         inStock: true,
         images: {
           select: { url: true },
           take: 1,
+        },
+        variants: {
+          select: {
+            id: true,
+            size: true,
+            color: true,
+            stitchedType: true,
+            stockQuantity: true,
+          },
         },
       },
     });
@@ -94,18 +106,50 @@ export async function POST(req: NextRequest) {
     }
 
     let calculatedSubtotal = 0;
+    let totalWeightKg = 0;
     const orderItemsData = [];
+    const variantDeductions: Array<{ variantId: string; quantity: number; previousQty: number; title: string }> = [];
 
     for (const item of items) {
       const dbProd = dbProductMap.get(item.productId);
       if (!dbProd) {
         return NextResponse.json({ error: "Invalid product in cart." }, { status: 400 });
       }
+      if (!dbProd.inStock) {
+        return NextResponse.json(
+          { error: `"${dbProd.title}" is currently out of stock.` },
+          { status: 400 }
+        );
+      }
+
+      if (dbProd.variants && dbProd.variants.length > 0) {
+        const matchedVariant =
+          dbProd.variants.find(
+            (v) =>
+              (!item.size || v.size.toLowerCase() === item.size.toLowerCase()) &&
+              (!item.color || v.color.toLowerCase() === item.color.toLowerCase()) &&
+              (!item.stitchedType || v.stitchedType.toLowerCase() === item.stitchedType.toLowerCase())
+          ) || dbProd.variants[0];
+
+        if (matchedVariant.stockQuantity < item.quantity) {
+          return NextResponse.json(
+            { error: `Insufficient stock for "${dbProd.title}". Only ${Math.max(0, matchedVariant.stockQuantity)} left.` },
+            { status: 409 }
+          );
+        }
+        variantDeductions.push({
+          variantId: matchedVariant.id,
+          quantity: item.quantity,
+          previousQty: matchedVariant.stockQuantity,
+          title: dbProd.title,
+        });
+      }
 
       const verifiedUnitPrice =
         dbProd.salePrice && dbProd.salePrice < dbProd.basePrice ? dbProd.salePrice : dbProd.basePrice;
       const itemTotal = verifiedUnitPrice * item.quantity;
       calculatedSubtotal += itemTotal;
+      totalWeightKg += inferItemWeightKg(dbProd.weight, dbProd.title) * item.quantity;
 
       orderItemsData.push({
         productId: item.productId,
@@ -119,8 +163,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const isFreeDelivery = calculatedSubtotal >= 10000;
-    const shippingFee = isFreeDelivery ? 0 : 350;
+    const { shippingFee } = calculateShippingQuote(calculatedSubtotal, city, totalWeightKg);
 
     let discountAmount = 0;
     let couponIdToIncrement: string | null = null;
@@ -131,6 +174,7 @@ export async function POST(req: NextRequest) {
       if (
         dbCoupon &&
         dbCoupon.isActive &&
+        !isCouponExpired(dbCoupon.expiresAt) &&
         (!dbCoupon.usageLimit || dbCoupon.usedCount < dbCoupon.usageLimit) &&
         (!dbCoupon.minOrderValue || calculatedSubtotal >= dbCoupon.minOrderValue)
       ) {
@@ -154,9 +198,40 @@ export async function POST(req: NextRequest) {
     const calculatedTotal = Math.max(0, calculatedSubtotal + shippingFee + codHandlingFee - discountAmount);
 
     const order = await prisma.$transaction(async (tx) => {
+      for (const stockItem of variantDeductions) {
+        const updatedVariant = await tx.productVariant.updateMany({
+          where: {
+            id: stockItem.variantId,
+            stockQuantity: { gte: stockItem.quantity },
+          },
+          data: {
+            stockQuantity: { decrement: stockItem.quantity },
+          },
+        });
+        if (updatedVariant.count === 0) {
+          throw new Error("OUT_OF_STOCK");
+        }
+        await tx.inventoryMovement.create({
+          data: {
+            variantId: stockItem.variantId,
+            changeQty: -stockItem.quantity,
+            previousQty: stockItem.previousQty,
+            newQty: stockItem.previousQty - stockItem.quantity,
+            type: "SALE",
+            reason: `Customer Order (${stockItem.title})`,
+            staffName: "Storefront Checkout",
+          },
+        });
+      }
+
       if (couponIdToIncrement) {
         const fresh = await tx.coupon.findUnique({ where: { id: couponIdToIncrement } });
-        if (!fresh || !fresh.isActive || (fresh.usageLimit && fresh.usedCount >= fresh.usageLimit)) {
+        if (
+          !fresh ||
+          !fresh.isActive ||
+          isCouponExpired(fresh.expiresAt) ||
+          (fresh.usageLimit && fresh.usedCount >= fresh.usageLimit)
+        ) {
           throw new Error("COUPON_EXHAUSTED");
         }
         await tx.coupon.update({
@@ -251,6 +326,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "";
+    if (message === "OUT_OF_STOCK") {
+      return NextResponse.json(
+        { error: "One or more items just sold out. Please review your bag and try again." },
+        { status: 409 }
+      );
+    }
     if (message === "COUPON_EXHAUSTED") {
       return NextResponse.json(
         { error: "This coupon is no longer available. Please remove it and try again." },

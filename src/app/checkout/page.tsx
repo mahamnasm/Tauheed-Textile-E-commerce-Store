@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { PAKISTAN_CITIES } from "@/lib/pakistan-data";
+import { calculateShippingQuote, inferItemWeightKg, FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -64,56 +65,16 @@ export default function CheckoutPage() {
 
   // Automatically detect parcel weight from products & suit types (default 1.0kg per 3pc suit)
   const totalWeight = cart.reduce((acc, item: any) => {
-    let itemWeight = typeof item.weight === "number" && item.weight > 0 ? item.weight : null;
-    if (!itemWeight) {
-      const titleLower = (item.productTitle || "").toLowerCase();
-      if (titleLower.includes("kurti") || titleLower.includes("1 piece") || titleLower.includes("pret")) {
-        itemWeight = 0.5;
-      } else if (titleLower.includes("2 piece") || titleLower.includes("2pc")) {
-        itemWeight = 0.8;
-      } else if (titleLower.includes("velvet") || titleLower.includes("bridal") || titleLower.includes("maxi")) {
-        itemWeight = 1.8;
-      } else if (titleLower.includes("chiffon") || titleLower.includes("formal") || titleLower.includes("embroidered")) {
-        itemWeight = 1.3;
-      } else {
-        itemWeight = 1.0;
-      }
-    }
+    const itemWeight = inferItemWeightKg(item.weight, item.productTitle);
     return acc + itemWeight * (item.quantity || 1);
   }, 0);
 
-  const FREE_SHIPPING_THRESHOLD = 10000;
-  const isFreeShipping = cartSubtotal >= FREE_SHIPPING_THRESHOLD;
-
-  // Weight-based shipping rules:
-  // If order >= 10k: Free delivery (0)
-  // If order < 10k: Gross delivery depends on weight, minus maximum Rs. 200 delivery subsidy discount!
-  let grossShippingFee = 0;
-  let deliveryDiscount = 0;
-  let shippingFee = 0;
-
-  if (isFreeShipping) {
-    grossShippingFee = 0;
-    deliveryDiscount = 0;
-    shippingFee = 0;
-  } else {
-    if (city.toLowerCase() === "karachi") {
-      grossShippingFee = 350;
-    } else {
-      if (totalWeight <= 1.0) {
-        grossShippingFee = 350;
-      } else if (totalWeight <= 3.0) {
-        grossShippingFee = 450;
-      } else if (totalWeight <= 5.0) {
-        grossShippingFee = 550;
-      } else {
-        grossShippingFee = 550 + Math.ceil(totalWeight - 5.0) * 100;
-      }
-    }
-    // Maximum Rs. 200 discount on delivery (subsidized for customers)
-    deliveryDiscount = Math.min(200, grossShippingFee);
-    shippingFee = Math.max(0, grossShippingFee - deliveryDiscount);
-  }
+  const {
+    isFreeShipping,
+    grossShippingFee,
+    deliveryDiscount,
+    shippingFee,
+  } = calculateShippingQuote(cartSubtotal, city, totalWeight);
 
   // Payment method calculations:
   // COD: 4% service tax applied

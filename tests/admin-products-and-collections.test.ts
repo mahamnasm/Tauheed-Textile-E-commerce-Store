@@ -96,7 +96,7 @@ vi.mock('@/lib/prisma', () => ({
   },
 }));
 
-import { PUT as updateProduct } from '../src/app/api/admin/products/route';
+import { PUT as updateProduct, POST as createProduct } from '../src/app/api/admin/products/route';
 import {
   GET as getCollections,
   POST as createCollection,
@@ -214,5 +214,61 @@ describe('Admin Product & Collection Editing Endpoints', () => {
     const json = await res.json();
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
+  });
+
+  it('should support newly expanded fields in product creation (POST) and update (PUT)', async () => {
+    // 1. Create with SEO, fulfillment, marketing, and textile specifications
+    const createPayload = {
+      title: 'Zari Embroidered Velvet Kurta',
+      sku: 'TT-VLV-ZAR-01',
+      basePrice: 16500,
+      fabric: 'Pure Italian Velvet',
+      slug: 'zari-embroidered-velvet-kurta',
+      metaTitle: 'Zari Embroidered Velvet Kurta | Tauheed Textile',
+      metaDesc: 'Explore luxury Italian velvet with pure tilla and zari handcrafted embroidery.',
+      searchTags: 'velvet, zari, winter, bridal',
+      dimensions: '40 x 30 x 6 cm',
+      lowStockThreshold: 8,
+      status: 'ACTIVE',
+      isLimitedEdition: true,
+      modelSpecs: 'Model is 5ft 9in wearing Size Small',
+      crossSellIds: 'TT-CHF-101, TT-SHW-02',
+    };
+
+    const createReq = new NextRequest('http://localhost:3000/api/admin/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(createPayload),
+    });
+
+    const createRes = await createProduct(createReq);
+    const createJson = await createRes.json();
+    expect(createRes.status).toBe(200);
+    expect(createJson.success).toBe(true);
+
+    // 2. Update with expanded fields
+    const updatePayload = {
+      id: 'prod-101',
+      metaTitle: 'Updated SEO Meta Title',
+      metaDesc: 'Updated Meta Description for Google Search',
+      searchTags: 'velvet, limited-edition',
+      dimensions: '42 x 32 x 5 cm',
+      lowStockThreshold: 4,
+      status: 'DRAFT',
+      isLimitedEdition: true,
+      modelSpecs: 'Model is 5ft 10in wearing Medium',
+      crossSellIds: 'TT-CHF-101',
+    };
+
+    const updateReq = new NextRequest('http://localhost:3000/api/admin/products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatePayload),
+    });
+
+    const updateRes = await updateProduct(updateReq);
+    const updateJson = await updateRes.json();
+    expect(updateRes.status).toBe(200);
+    expect(updateJson.success).toBe(true);
   });
 });
