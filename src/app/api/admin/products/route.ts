@@ -566,7 +566,22 @@ export async function DELETE(req: NextRequest) {
       return jsonError("Product ID is required", 400);
     }
 
+    const orderItemsCount = await prisma.orderItem.count({ where: { productId: id } });
+    if (orderItemsCount > 0) {
+      await prisma.product.update({
+        where: { id },
+        data: { status: "ARCHIVED", inStock: false },
+      });
+      await triggerAutoSeoAndIndexing();
+      return NextResponse.json({
+        success: true,
+        archived: true,
+        message: "Product archived and removed from storefront (past order history preserved).",
+      });
+    }
+
     await prisma.product.delete({ where: { id } });
+    await triggerAutoSeoAndIndexing();
     return NextResponse.json({ success: true, message: "Product deleted successfully" });
   } catch (err: unknown) {
     return internalError("DELETE /api/admin/products error:", err);

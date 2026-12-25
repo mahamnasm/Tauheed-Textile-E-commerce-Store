@@ -755,6 +755,36 @@ export default function AdminProductsClientView({
   };
 
   // -------------------------------------------------------------
+  // DELETE PRODUCT HANDLER
+  // -------------------------------------------------------------
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDeleteProduct = async (productId: string, productTitle: string) => {
+    if (!confirm(`Delete "${productTitle}"? This cannot be undone.`)) return;
+    setDeletingId(productId);
+    try {
+      const res = await fetch(`/api/admin/products?id=${encodeURIComponent(productId)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to delete product");
+      }
+      setProductList((prev) => prev.filter((p) => p.id !== productId));
+      if (editingProduct?.id === productId) {
+        setIsEditModalOpen(false);
+        setEditingProduct(null);
+      }
+      toast.success(data.message || `"${productTitle}" deleted!`);
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete product");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  // -------------------------------------------------------------
   // COLLECTION MANAGEMENT HANDLERS
   // -------------------------------------------------------------
   const handleOpenCollectionManager = () => {
@@ -1007,22 +1037,31 @@ export default function AdminProductsClientView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="grid grid-cols-3 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => handleOpenEditModal(p)}
-                  className="w-full py-2.5 px-3 rounded-xl bg-brand-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="w-full py-2.5 px-2 rounded-xl bg-brand-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Edit3 className="w-3.5 h-3.5 text-gold-400" />
-                  <span>Edit Product</span>
+                  <span>Edit</span>
                 </button>
                 <Link
                   href={`/product/${p.slug}`}
                   target="_blank"
-                  className="w-full py-2.5 px-3 rounded-xl bg-sand-100 hover:bg-sand-200 text-brand-900 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
+                  className="w-full py-2.5 px-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-brand-900 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
                 >
-                  <span>View Live &rarr;</span>
+                  <span>View &rarr;</span>
                 </Link>
+                <button
+                  type="button"
+                  disabled={deletingId === p.id}
+                  onClick={() => handleDeleteProduct(p.id, p.title)}
+                  className="w-full py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-maroon-700 border border-rose-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{deletingId === p.id ? "..." : "Delete"}</span>
+                </button>
               </div>
             </div>
           );
@@ -1142,6 +1181,16 @@ export default function AdminProductsClientView({
                         >
                           View &rarr;
                         </Link>
+
+                        <button
+                          type="button"
+                          disabled={deletingId === p.id}
+                          onClick={() => handleDeleteProduct(p.id, p.title)}
+                          className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-maroon-600 border border-rose-200 transition-colors cursor-pointer disabled:opacity-50"
+                          title="Delete Product"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -2019,15 +2068,26 @@ export default function AdminProductsClientView({
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-sand-200 flex justify-end gap-3">
+              <div className="pt-4 border-t border-sand-200 flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
-                  disabled={isSavingEdit}
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="px-5 py-2.5 border border-sand-300 rounded-xl font-bold text-brand-800 hover:bg-sand-50 cursor-pointer transition-colors"
+                  disabled={isSavingEdit || deletingId === editingProduct.id}
+                  onClick={() => handleDeleteProduct(editingProduct.id, editingProduct.title)}
+                  className="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-maroon-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                 >
-                  Cancel
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{deletingId === editingProduct.id ? "Deleting..." : "Delete Product"}</span>
                 </button>
+
+                <div className="flex items-center gap-3 ml-auto">
+                  <button
+                    type="button"
+                    disabled={isSavingEdit}
+                    onClick={() => setIsEditModalOpen(false)}
+                    className="px-5 py-2.5 border border-sand-300 rounded-xl font-bold text-brand-800 hover:bg-sand-50 cursor-pointer transition-colors"
+                  >
+                    Cancel
+                  </button>
                 <button
                   type="submit"
                   disabled={isSavingEdit}
@@ -2045,6 +2105,7 @@ export default function AdminProductsClientView({
                     </>
                   )}
                 </button>
+                </div>
               </div>
             </form>
           </div>

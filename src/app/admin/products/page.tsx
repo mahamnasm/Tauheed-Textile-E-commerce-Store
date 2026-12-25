@@ -13,6 +13,7 @@ export default async function AdminProductsPage() {
   try {
     const [fetchedProds, fetchedCats, fetchedCols] = await Promise.all([
       prisma.product.findMany({
+        where: { status: { not: "ARCHIVED" } },
         include: {
           category: true,
           subcategory: true,
