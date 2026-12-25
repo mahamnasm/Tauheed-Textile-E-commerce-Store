@@ -39,22 +39,34 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
   const [showPromoPills, setShowPromoPills] = useState(true);
   const [copied, setCopied] = useState(false);
 
+  const isHiddenInCart =
+    isCartOpen ||
+    pathname === "/cart" ||
+    pathname === "/checkout" ||
+    pathname?.startsWith("/order-confirmation");
+
+  const isStorefrontVisible = !pathname?.startsWith("/admin") && !isHiddenInCart;
+
   useEffect(() => {
     setMounted(true);
+  }, []);
 
-    // Auto-dismiss promo pills after 30 seconds on site
+  useEffect(() => {
+    if (!isStorefrontVisible) return;
+
+    // Auto-dismiss promo pills after 30 seconds on storefront
     const promoTimer = setTimeout(() => {
       setShowPromoPills(false);
     }, 30000);
 
-    // Initial discount popup check
+    // Initial discount popup check (only trigger & mark seen when actually on visible storefront)
     try {
       const seen = sessionStorage.getItem("tauheed_discount_popup_seen");
       if (!seen) {
         const timer = setTimeout(() => {
           setShowDiscountModal(true);
           sessionStorage.setItem("tauheed_discount_popup_seen", "true");
-        }, 4000);
+        }, 1500);
         return () => {
           clearTimeout(timer);
           clearTimeout(promoTimer);
@@ -65,13 +77,7 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
     }
 
     return () => clearTimeout(promoTimer);
-  }, []);
-
-  const isHiddenInCart =
-    isCartOpen ||
-    pathname === "/cart" ||
-    pathname === "/checkout" ||
-    pathname?.startsWith("/order-confirmation");
+  }, [isStorefrontVisible]);
 
   if (!mounted || pathname?.startsWith("/admin")) return null;
 
