@@ -12,8 +12,7 @@ import {
   MapPin, 
   Sparkles, 
   ExternalLink,
-  PhoneCall,
-  Gift
+  PhoneCall
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { SiteLayoutSettings } from "@/lib/settings";
@@ -24,7 +23,6 @@ import {
   YouTubeBrandIcon,
   WhatsAppBrandIcon,
 } from "@/components/common/SocialBrandIcons";
-import SocialDiscountBanner from "@/components/home/SocialDiscountBanner";
 
 interface FloatingActionsProps {
   initialSettings?: SiteLayoutSettings;
@@ -35,7 +33,6 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
   const { cartCount, cartTotal, openCart, isCartOpen } = useCart();
   const [mounted, setMounted] = useState(false);
   const [showVipModal, setShowVipModal] = useState(false);
-  const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showPromoPills, setShowPromoPills] = useState(true);
   const [copied, setCopied] = useState(false);
 
@@ -58,23 +55,6 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
     const promoTimer = setTimeout(() => {
       setShowPromoPills(false);
     }, 30000);
-
-    // Initial discount popup check (only trigger & mark seen when actually on visible storefront)
-    try {
-      const seen = sessionStorage.getItem("tauheed_discount_popup_seen");
-      if (!seen) {
-        const timer = setTimeout(() => {
-          setShowDiscountModal(true);
-          sessionStorage.setItem("tauheed_discount_popup_seen", "true");
-        }, 1500);
-        return () => {
-          clearTimeout(timer);
-          clearTimeout(promoTimer);
-        };
-      }
-    } catch {
-      // ignore
-    }
 
     return () => clearTimeout(promoTimer);
   }, [isStorefrontVisible]);
@@ -124,37 +104,21 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
           className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 z-[40] flex flex-col items-end gap-2.5 select-none"
         >
           {/* Promotional Pills (Auto-disappear after 30 seconds on site) */}
-          {showPromoPills && (
+          {showPromoPills && showCommunity && (
             <div className="flex flex-col items-end gap-2 transition-all duration-700 ease-out animate-fadeIn">
-              {/* Flat 5% OFF Pill */}
+              {/* VIP Community Pill */}
               <button
                 type="button"
-                onClick={() => setShowDiscountModal(true)}
-                aria-label="Unlock Flat 5% OFF Discount"
+                onClick={() => setShowVipModal(true)}
+                aria-label="Join VIP WhatsApp Community"
                 className="group flex items-center gap-2 bg-[#171717]/95 hover:bg-[#221F1C] text-white px-3.5 py-2 rounded-full border border-[#B28A3E]/60 hover:border-[#E5A93C] text-xs font-semibold shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md"
               >
-                <Gift className="w-3.5 h-3.5 text-[#E5A93C]" />
-                <span>Flat 5% OFF</span>
+                <Users className="w-3.5 h-3.5 text-[#E5A93C]" />
+                <span>VIP Community</span>
                 <span className="text-[9px] bg-gradient-to-r from-[#B28A3E] via-[#E5A93C] to-[#B28A3E] text-[#171717] px-1.5 py-0.5 rounded font-black tracking-wider uppercase shadow-xs">
-                  CLAIM
+                  JOIN
                 </span>
               </button>
-
-              {/* VIP Community Pill */}
-              {showCommunity && (
-                <button
-                  type="button"
-                  onClick={() => setShowVipModal(true)}
-                  aria-label="Join VIP WhatsApp Community"
-                  className="group flex items-center gap-2 bg-[#171717]/95 hover:bg-[#221F1C] text-white px-3.5 py-2 rounded-full border border-[#B28A3E]/60 hover:border-[#E5A93C] text-xs font-semibold shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md"
-                >
-                  <Users className="w-3.5 h-3.5 text-[#E5A93C]" />
-                  <span>VIP Community</span>
-                  <span className="text-[9px] bg-gradient-to-r from-[#B28A3E] via-[#E5A93C] to-[#B28A3E] text-[#171717] px-1.5 py-0.5 rounded font-black tracking-wider uppercase shadow-xs">
-                    JOIN
-                  </span>
-                </button>
-              )}
             </div>
           )}
 
@@ -362,12 +326,6 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
           </div>
         </div>
       )}
-
-      {/* 5% OFF Viral Community Popup Window Modal */}
-      <SocialDiscountBanner
-        isOpen={showDiscountModal}
-        onClose={() => setShowDiscountModal(false)}
-      />
     </>
   );
 }
