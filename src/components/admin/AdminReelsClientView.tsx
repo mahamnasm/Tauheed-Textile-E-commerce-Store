@@ -57,6 +57,26 @@ export default function AdminReelsClientView({
   products,
 }: AdminReelsClientViewProps) {
   const [reels, setReels] = useState<ReelItem[]>(initialReels);
+  const [productReels, setProductReels] = useState<ReelItem[]>(() =>
+    (products || [])
+      .filter((p) => p.videoUrl && p.videoUrl.trim() !== "")
+      .map((p, idx) => ({
+        id: `prod-reel-${p.id}`,
+        title: `${p.title} (Product Video)`,
+        videoUrl: p.videoUrl as string,
+        displayOrder: idx,
+        isActive: true,
+        product: {
+          id: p.id,
+          title: p.title,
+          slug: p.slug,
+          fabric: p.fabric,
+          basePrice: p.basePrice,
+          images: p.images || [],
+        },
+      }))
+  );
+  const allActiveReels = [...reels, ...productReels];
   const [selectedProductId, setSelectedProductId] = useState<string>(products[0]?.id || "");
   const [reelTitle, setReelTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
@@ -164,13 +184,17 @@ export default function AdminReelsClientView({
     if (!confirm("Are you sure you want to remove this runway reel from the storefront?")) return;
 
     try {
-      const res = await fetch(`/api/admin/reels?id=${reelId}`, {
+      const res = await fetch(`/api/admin/reels?id=${encodeURIComponent(reelId)}`, {
         method: "DELETE",
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Delete failed");
 
-      setReels(reels.filter((r) => r.id !== reelId));
+      if (reelId.startsWith("prod-reel-")) {
+        setProductReels((prev) => prev.filter((r) => r.id !== reelId));
+      } else {
+        setReels((prev) => prev.filter((r) => r.id !== reelId));
+      }
       toast.success("Runway reel removed.");
     } catch (err: any) {
       toast.error(err.message || "Could not delete reel");
@@ -442,18 +466,18 @@ export default function AdminReelsClientView({
                   Active Runway Reels on Storefront
                 </h3>
                 <p className="text-xs text-brand-500">
-                  {reels.length} Reels Streaming on Homepage
+                  {allActiveReels.length} Reels Streaming on Homepage
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
-              {reels.length === 0 ? (
+            <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+              {allActiveReels.length === 0 ? (
                 <div className="p-8 text-center text-xs text-sand-400">
                   No runway reels active yet. Upload your first video above!
                 </div>
               ) : (
-                reels.map((reel) => {
+                allActiveReels.map((reel) => {
                   const parsed = parseVideoUrl(reel.videoUrl);
                   return (
                   <div
@@ -499,14 +523,15 @@ export default function AdminReelsClientView({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => handleDeleteReel(reel.id)}
-                        className="p-2 text-rose-600 hover:text-rose-800 hover:bg-rose-100 rounded-xl transition-colors cursor-pointer"
+                        className="px-2.5 py-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors cursor-pointer flex items-center gap-1 text-xs font-bold"
                         title="Delete Reel"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
                       </button>
                     </div>
                   </div>

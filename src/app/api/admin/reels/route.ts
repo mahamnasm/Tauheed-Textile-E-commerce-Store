@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { parseVideoUrl } from "@/lib/videoUtils";
 import { requireAdmin } from "@/lib/requireAdmin";
@@ -94,6 +95,11 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    try {
+      revalidatePath("/");
+      revalidatePath(`/product/${product.slug}`);
+    } catch {}
+
     return NextResponse.json({
       success: true,
       message: "Runway video successfully attached to product and storefront reels!",
@@ -118,6 +124,20 @@ export async function DELETE(request: NextRequest) {
       return jsonError("Reel ID is required", 400);
     }
 
+    if (id.startsWith("prod-reel-")) {
+      const productId = id.replace("prod-reel-", "");
+      const updatedProd = await prisma.product.update({
+        where: { id: productId },
+        data: { videoUrl: null, runwayReelUrl: null },
+        select: { slug: true },
+      });
+      try {
+        revalidatePath("/");
+        revalidatePath(`/product/${updatedProd.slug}`);
+      } catch {}
+      return NextResponse.json({ success: true, message: "Product runway reel removed successfully." });
+    }
+
     const existing = await prisma.watchBuyVideo.findUnique({ where: { id } });
     if (!existing) {
       return jsonError("Reel not found", 404);
@@ -126,6 +146,10 @@ export async function DELETE(request: NextRequest) {
     await prisma.watchBuyVideo.delete({
       where: { id },
     });
+
+    try {
+      revalidatePath("/");
+    } catch {}
 
     return NextResponse.json({ success: true, message: "Runway reel deleted successfully." });
   } catch (error: unknown) {
