@@ -58,18 +58,22 @@ export default function Header({ initialSettings }: HeaderProps) {
 
   // ── Hide-on-scroll-down / show-on-scroll-up ──────────────────────────
   const [navVisible, setNavVisible] = useState(true);
+  const navVisibleRef = useRef(true);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
-      if (currentY < 60) {
-        setNavVisible(true);
-      } else if (currentY > lastScrollY.current) {
-        setNavVisible(false);
-        setSearchOpen(false);
-      } else {
-        setNavVisible(true);
+      if (Math.abs(currentY - lastScrollY.current) < 10 && currentY >= 60) {
+        return;
+      }
+      const nextVisible = currentY < 60 || currentY < lastScrollY.current;
+      if (nextVisible !== navVisibleRef.current) {
+        navVisibleRef.current = nextVisible;
+        setNavVisible(nextVisible);
+        if (!nextVisible) {
+          setSearchOpen(false);
+        }
       }
       lastScrollY.current = currentY;
     };

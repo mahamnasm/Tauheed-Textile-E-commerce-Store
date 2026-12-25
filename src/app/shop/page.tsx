@@ -1,10 +1,30 @@
 import React from "react";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import ShopClientView from "@/components/shop/ShopClientView";
 
 import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES } from "@/lib/fallbackProducts";
 
 export const revalidate = 60;
+
+const getCachedShopCategories = unstable_cache(
+  async () => {
+    return prisma.category.findMany({
+      orderBy: { displayOrder: "asc" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        subcategories: {
+          orderBy: { displayOrder: "asc" },
+          select: { id: true, name: true, slug: true, categoryId: true },
+        },
+      },
+    });
+  },
+  ["shop-categories-list"],
+  { revalidate: 60 }
+);
 
 interface ShopPageProps {
   searchParams: {
@@ -136,22 +156,46 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     const [dbProducts, dbCategories] = await Promise.all([
       prisma.product.findMany({
         where: whereClause,
-        include: {
-          images: { orderBy: { displayOrder: "asc" } },
-          variants: true,
-          category: true,
-          subcategory: true,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          sku: true,
+          fabric: true,
+          pieceCount: true,
+          weight: true,
+          basePrice: true,
+          salePrice: true,
+          comparePrice: true,
+          inStock: true,
+          isNewArrival: true,
+          isBestSeller: true,
+          isFeatured: true,
+          isSale: true,
+          isPreOrder: true,
+          categoryId: true,
+          subcategoryId: true,
+          images: {
+            orderBy: { displayOrder: "asc" },
+            take: 2,
+            select: { id: true, url: true, alt: true },
+          },
+          variants: {
+            select: {
+              id: true,
+              size: true,
+              color: true,
+              stitchedType: true,
+              priceAdjustment: true,
+              stockQuantity: true,
+            },
+          },
+          category: { select: { id: true, name: true, slug: true } },
+          subcategory: { select: { id: true, name: true, slug: true } },
         },
         orderBy,
       }),
-      prisma.category.findMany({
-        orderBy: { displayOrder: "asc" },
-        include: {
-          subcategories: {
-            orderBy: { displayOrder: "asc" },
-          },
-        },
-      }),
+      getCachedShopCategories(),
     ]);
     products = dbProducts;
     categories = dbCategories;

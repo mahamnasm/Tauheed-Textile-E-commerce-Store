@@ -33,41 +33,71 @@ export default async function HomePage() {
   let reviews: any[] = [];
 
   try {
+    const productCardSelect = {
+      id: true,
+      title: true,
+      slug: true,
+      sku: true,
+      fabric: true,
+      pieceCount: true,
+      weight: true,
+      basePrice: true,
+      salePrice: true,
+      comparePrice: true,
+      inStock: true,
+      isNewArrival: true,
+      isBestSeller: true,
+      isFeatured: true,
+      isSale: true,
+      isPreOrder: true,
+      images: {
+        orderBy: { displayOrder: "asc" as const },
+        take: 2,
+        select: { id: true, url: true, alt: true },
+      },
+      variants: {
+        select: {
+          id: true,
+          size: true,
+          color: true,
+          stitchedType: true,
+          priceAdjustment: true,
+          stockQuantity: true,
+        },
+      },
+    };
+
     const [fetchedSettings, fetchedCats, featProds, newProds, bestProds, fetchedVideos, fetchedReviews, prodsWithVideo] = await Promise.all([
       getSiteSettings(),
       prisma.category.findMany({
         orderBy: { displayOrder: "asc" },
+        select: { id: true, name: true, slug: true, image: true },
         take: 12,
       }),
       prisma.product.findMany({
         where: { isFeatured: true },
-        include: {
-          images: { orderBy: { displayOrder: "asc" } },
-          variants: true,
-        },
+        select: productCardSelect,
         take: 4,
       }),
       prisma.product.findMany({
         where: { isNewArrival: true },
-        include: {
-          images: { orderBy: { displayOrder: "asc" } },
-          variants: true,
-        },
+        select: productCardSelect,
         take: 4,
       }),
       prisma.product.findMany({
         where: { isBestSeller: true },
-        include: {
-          images: { orderBy: { displayOrder: "asc" } },
-          variants: true,
-        },
+        select: productCardSelect,
         take: 4,
       }),
       prisma.watchBuyVideo.findMany({
         where: { isActive: true },
         include: {
           product: {
-            include: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+              basePrice: true,
               images: { take: 1, select: { url: true } },
             },
           },
@@ -77,7 +107,11 @@ export default async function HomePage() {
       }),
       prisma.review.findMany({
         where: { isApproved: true },
-        include: { product: true },
+        include: {
+          product: {
+            select: { id: true, title: true, slug: true },
+          },
+        },
         orderBy: { createdAt: "desc" },
         take: 10,
       }),
@@ -85,7 +119,12 @@ export default async function HomePage() {
         where: {
           videoUrl: { not: null },
         },
-        include: {
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          basePrice: true,
+          videoUrl: true,
           images: { take: 1, select: { url: true } },
         },
         take: 8,

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 export interface SiteLayoutSettings {
   // 1. Announcement Ribbon
@@ -243,22 +244,30 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   banner4Link: "/shop?category=silk",
 };
 
-export async function getSiteSettings(): Promise<SiteLayoutSettings> {
-  try {
-    const record = await prisma.setting.findUnique({
-      where: { key: "site_layout" },
-    });
+const getCachedSiteSettings = unstable_cache(
+  async (): Promise<SiteLayoutSettings> => {
+    try {
+      const record = await prisma.setting.findUnique({
+        where: { key: "site_layout" },
+      });
 
-    if (!record || !record.value) {
+      if (!record || !record.value) {
+        return DEFAULT_SITE_SETTINGS;
+      }
+
+      const parsed = JSON.parse(record.value);
+      return { ...DEFAULT_SITE_SETTINGS, ...parsed };
+    } catch (err) {
+      console.error("Error loading site settings:", err);
       return DEFAULT_SITE_SETTINGS;
     }
+  },
+  ["site-layout-settings"],
+  { revalidate: 60, tags: ["site-settings"] }
+);
 
-    const parsed = JSON.parse(record.value);
-    return { ...DEFAULT_SITE_SETTINGS, ...parsed };
-  } catch (err) {
-    console.error("Error loading site settings:", err);
-    return DEFAULT_SITE_SETTINGS;
-  }
+export async function getSiteSettings(): Promise<SiteLayoutSettings> {
+  return getCachedSiteSettings();
 }
 
 export async function updateSiteSettings(settings: Partial<SiteLayoutSettings>): Promise<SiteLayoutSettings> {
@@ -276,6 +285,10 @@ export async function updateSiteSettings(settings: Partial<SiteLayoutSettings>):
       description: "Customized storefront layout, hero, and contact settings managed from Admin",
     },
   });
+
+  try {
+    revalidateTag("site-settings");
+  } catch {}
 
   return merged;
 }

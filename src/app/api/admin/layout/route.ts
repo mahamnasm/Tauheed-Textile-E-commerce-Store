@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getSiteSettings, updateSiteSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/requireAdmin";
@@ -65,6 +66,12 @@ export async function POST(req: NextRequest) {
         data: { videoUrl: updateProductVideo.videoUrl || null },
       });
     }
+
+    try {
+      revalidateTag("site-settings");
+      revalidatePath("/", "layout");
+      revalidatePath("/");
+    } catch {}
 
     const currentSettings = await getSiteSettings();
     const videos = await prisma.watchBuyVideo.findMany({
