@@ -140,8 +140,8 @@ export default function HomeCategoriesSection({
       {/* Section Header */}
       <div className="mb-8">
         <SectionHeading
-          title={title || "Explore Collections"}
-          subtitle={subtitle || "Discover our unstitched lawn, chiffons, silks, and bridal couture."}
+          title={title || "Shop By Category"}
+          subtitle={subtitle || "Explore our unstitched lawn, chiffon & formal wear"}
         />
         <div className="flex items-center justify-end gap-3 mt-4">
           <Link

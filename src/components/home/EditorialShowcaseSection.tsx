@@ -56,8 +56,8 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       <SectionHeading
-        title={settings.editorialShowcaseTitle || "Curated Seasonal Edits"}
-        subtitle={settings.editorialShowcaseSubtitle || "Exclusive collections crafted for every occasion"}
+        title={settings.editorialShowcaseTitle || "Seasonal Collections"}
+        subtitle={settings.editorialShowcaseSubtitle || "Handpicked formal, velvet & festive styles"}
       />
 
       <div className="space-y-5">

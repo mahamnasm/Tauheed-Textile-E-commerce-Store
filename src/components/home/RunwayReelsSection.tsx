@@ -218,8 +218,8 @@ export default function RunwayReelsSection({ videos, title }: RunwayReelsSection
         <div className="mb-8">
           <SectionHeading
             dark
-            title={title || "Runway Watch & Buy"}
-            subtitle="Watch. Fall in Love. Shop."
+            title={title || "Watch & Shop"}
+            subtitle="See our latest suits in motion"
           />
 
           <div className="flex items-center justify-end gap-3 mt-4">

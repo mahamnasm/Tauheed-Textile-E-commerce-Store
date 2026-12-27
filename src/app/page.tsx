@@ -358,8 +358,8 @@ export default async function HomePage() {
       {settings.showReviews && reviews.length > 0 && (
         <HomeReviewsSlider
           reviews={reviews}
-          title={settings.reviewsTitle || "Customer Voices & Reviews"}
-          subtitle="Genuine verified customer reviews from women across Lahore, Karachi, Islamabad & nationwide."
+          title={settings.reviewsTitle || "Customer Reviews"}
+          subtitle="Trusted by women across Pakistan"
         />
       )}
     </div>

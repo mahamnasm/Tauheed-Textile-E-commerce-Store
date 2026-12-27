@@ -184,17 +184,17 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
 
   // 4. Section Controls & Headings
   showCategories: true,
-  categoriesTitle: "Curated Designer Collections",
-  categoriesSubtitle: "From effortless daily lawn to breathtaking bridal maxies and sarees, discover unstitched luxury woven with Pakistani elegance.",
+  categoriesTitle: "Shop By Category",
+  categoriesSubtitle: "Explore our unstitched lawn, chiffon & formal wear",
   showTrending: true,
-  trendingTitle: "Trending & New Arrivals",
-  trendingSubtitle: "The season's most sought-after silhouettes, crafted in limited boutique batches.",
+  trendingTitle: "New Arrivals",
+  trendingSubtitle: "Discover what's new",
   showLookbook: true,
-  lookbookTitle: "The Couture Editorial",
+  lookbookTitle: "Seasonal Collections",
   showVideos: true,
-  videosTitle: "Runway Watch & Buy",
+  videosTitle: "Watch & Shop",
   showReviews: true,
-  reviewsTitle: "Customer Voices & Reviews",
+  reviewsTitle: "Customer Reviews",
   showHeritage: false,
 
   // 5. Brand Heritage & Story
@@ -274,8 +274,8 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
 
   // 11. Editorial Showcase (After Runway Reels)
   showEditorialShowcase: true,
-  editorialShowcaseTitle: "Curated Seasonal Edits",
-  editorialShowcaseSubtitle: "Exclusive collections crafted for every occasion",
+  editorialShowcaseTitle: "Seasonal Collections",
+  editorialShowcaseSubtitle: "Handpicked formal, velvet & festive styles",
 
   editorial1Image: "/assets/banners/banner-sale.jpg",
   editorial1Kicker: "TAUHEED TEXTILE",
