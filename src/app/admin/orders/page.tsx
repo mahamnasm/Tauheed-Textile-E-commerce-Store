@@ -22,8 +22,22 @@ import {
   AlertCircle,
   XCircle,
   ArrowRight,
-  FileText
+  FileText,
+  MapPin
 } from "lucide-react";
+
+function extractOrderLocation(staffNotes?: string | null): { label: string; mapUrl: string | null } | null {
+  if (!staffNotes) return null;
+  const match = staffNotes.match(/\[(GPS|Network) Location:\s*([^\]]+)\]/);
+  if (!match) return null;
+  const raw = match[2];
+  const mapMatch = raw.match(/Map:\s*(https:\/\/maps\.google\.com\/\?q=[^\s|]+)/);
+  const label = raw.replace(/\s*\|\s*Map:\s*https:\/\/\S+/, "").trim();
+  return {
+    label: label || (match[1] === "GPS" ? "GPS Pin" : "Network IP"),
+    mapUrl: mapMatch ? mapMatch[1] : null,
+  };
+}
 import toast from "react-hot-toast";
 import AdminOrderNotificationConfigModal from "@/components/admin/AdminOrderNotificationConfigModal";
 import AdminInvoiceModal from "@/components/admin/AdminInvoiceModal";
@@ -312,6 +326,25 @@ JazakAllah Khair!
                             <p className="font-bold text-brand-900 truncate">{o.customerName}</p>
                             <p className="text-[11px] text-brand-500 font-mono">{o.guestPhone}</p>
                             <p className="text-[11px] text-brand-600 truncate">{o.city}</p>
+                            {(() => {
+                              const loc = extractOrderLocation(o.staffNotes);
+                              if (!loc) return null;
+                              return loc.mapUrl ? (
+                                <a
+                                  href={loc.mapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-[#128C7E] hover:underline"
+                                >
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  <span className="truncate max-w-[160px]">{loc.label}</span>
+                                </a>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 mt-1 text-[10px] text-brand-500">
+                                  <MapPin className="w-3 h-3 shrink-0" /> {loc.label}
+                                </span>
+                              );
+                            })()}
                           </div>
 
                           <div className="flex items-center justify-between pt-1 border-t border-sand-100">
@@ -420,6 +453,25 @@ JazakAllah Khair!
                             {o.city}, {o.province}
                           </p>
                           <p className="text-[11px] text-brand-500 truncate max-w-xs">{o.address}</p>
+                          {(() => {
+                            const loc = extractOrderLocation(o.staffNotes);
+                            if (!loc) return null;
+                            return loc.mapUrl ? (
+                              <a
+                                href={loc.mapUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-bold text-[#128C7E] hover:underline"
+                              >
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span>{loc.label} (View Map)</span>
+                              </a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] text-brand-500">
+                                <MapPin className="w-3 h-3 shrink-0" /> {loc.label}
+                              </span>
+                            );
+                          })()}
                         </td>
 
                         {/* Payment Method */}

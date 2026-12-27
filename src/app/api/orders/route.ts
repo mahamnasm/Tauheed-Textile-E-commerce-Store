@@ -54,8 +54,30 @@ export async function POST(req: NextRequest) {
       couponCode,
       items,
       notes,
+      customerLocation,
       bankTransferDetails,
     } = validationResult.data;
+
+    // Build automatic customer location metadata (GPS from checkout or free Vercel IP headers)
+    let locationTag = "";
+    if (customerLocation && typeof customerLocation.lat === "number" && typeof customerLocation.lng === "number") {
+      const lat = customerLocation.lat.toFixed(6);
+      const lng = customerLocation.lng.toFixed(6);
+      const label = customerLocation.label ? `${customerLocation.label} | ` : "";
+      locationTag = `[GPS Location: ${label}Map: https://maps.google.com/?q=${lat},${lng}]`;
+    } else {
+      const ipCity = req.headers.get("x-vercel-ip-city");
+      const ipRegion = req.headers.get("x-vercel-ip-country-region");
+      const ipCountry = req.headers.get("x-vercel-ip-country");
+      const ipLat = req.headers.get("x-vercel-ip-latitude");
+      const ipLng = req.headers.get("x-vercel-ip-longitude");
+      const parts = [ipCity, ipRegion, ipCountry].filter(Boolean).map((v) => decodeURIComponent(String(v)));
+      const mapPart = ipLat && ipLng ? ` | Map: https://maps.google.com/?q=${ipLat},${ipLng}` : "";
+      if (parts.length > 0 || mapPart) {
+        locationTag = `[Network Location: ${parts.join(", ") || "Pakistan"}${mapPart}]`;
+      }
+    }
+    const combinedStaffNotes = [notes?.trim(), locationTag].filter(Boolean).join(" ") || null;
 
     const phone = customerPhone || guestPhone || "";
     const shipping = shippingAddress || address || "";
@@ -268,7 +290,7 @@ export async function POST(req: NextRequest) {
               shippingFee,
               discount: discountAmount,
               total: calculatedTotal,
-              staffNotes: notes || null,
+              staffNotes: combinedStaffNotes,
               items: { create: orderItemsData },
               ...(isAdvancePayment && bankTransferDetails
                 ? {

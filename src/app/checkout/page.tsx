@@ -23,7 +23,8 @@ import {
   Copy,
   Check,
   Camera,
-  Upload
+  Upload,
+  MapPin
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { PAKISTAN_CITIES } from "@/lib/pakistan-data";
@@ -62,6 +63,14 @@ export default function CheckoutPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationMessage, setLocationMessage] = useState("");
+  const [customerLocation, setCustomerLocation] = useState<{
+    lat: number;
+    lng: number;
+    label?: string;
+    source: "GPS";
+  } | null>(null);
 
   // Automatically detect parcel weight from products & suit types (default 1.0kg per 3pc suit)
   const totalWeight = cart.reduce((acc, item: any) => {
@@ -100,6 +109,64 @@ export default function CheckoutPage() {
       return "4-5 Working Days";
     }
     return "5-7 Working Days";
+  };
+
+  // Auto-detect customer GPS location via browser + free OpenStreetMap Nominatim
+  const handleDetectLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocationMessage("Location detection is not supported on this browser.");
+      return;
+    }
+    setIsLocating(true);
+    setLocationMessage("");
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let label = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+            { headers: { Accept: "application/json" } }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const detectedCity = addr.city || addr.town || addr.village || addr.state_district || "";
+            const areaParts = [
+              addr.house_number,
+              addr.road,
+              addr.neighbourhood || addr.suburb || addr.quarter,
+              detectedCity,
+            ].filter(Boolean);
+            const fullStreet = areaParts.join(", ") || data.display_name || label;
+            label = [addr.neighbourhood || addr.suburb || addr.road, detectedCity].filter(Boolean).join(", ") || label;
+            if (fullStreet && !shippingAddress.trim()) {
+              setShippingAddress(fullStreet.slice(0, 280));
+            }
+            if (detectedCity) {
+              const matched = PAKISTAN_CITIES.find(
+                (c) => c.name.toLowerCase() === String(detectedCity).toLowerCase()
+              );
+              if (matched) {
+                setCity(matched.name);
+                setProvince(matched.province);
+              }
+            }
+          }
+        } catch {
+          // Reverse geocode failed; still keep exact GPS coordinates
+        }
+        setCustomerLocation({ lat, lng, label, source: "GPS" });
+        setLocationMessage(`Location attached: ${label}`);
+        setIsLocating(false);
+      },
+      () => {
+        setLocationMessage("Could not access GPS. Please allow location permission or enter address manually.");
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   // Handle City Change and auto-set Province
@@ -272,6 +339,7 @@ export default function CheckoutPage() {
         total: grandTotal,
         couponCode: couponApplied ? couponCode.trim().toUpperCase() : undefined,
         notes: `${notes || ""}${codTax > 0 ? ` [Includes 4% COD Tax: Rs. ${codTax}]` : ""} [Parcel Weight: ${totalWeight.toFixed(1)}kg]`.trim(),
+        ...(customerLocation ? { customerLocation } : {}),
         items: cart,
         ...(isAdvancePayment
           ? {
@@ -402,12 +470,29 @@ export default function CheckoutPage() {
 
           {/* Shipping Address Section */}
           <div className="bg-white p-6 rounded-2xl border border-[#E7E1D8] shadow-sm space-y-4">
-            <h2 className="font-serif font-bold text-lg text-[#171717] border-b border-[#E7E1D8] pb-3 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#171717] text-white text-xs flex items-center justify-center font-sans">
-                2
-              </span>
-              Shipping Destination (Pakistan)
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E1D8] pb-3">
+              <h2 className="font-serif font-bold text-lg text-[#171717] flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-[#171717] text-white text-xs flex items-center justify-center font-sans">
+                  2
+                </span>
+                Shipping Destination (Pakistan)
+              </h2>
+              <button
+                type="button"
+                onClick={handleDetectLocation}
+                disabled={isLocating}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F0EBE3] hover:bg-[#E7E1D8] border border-[#D4CBBF] text-[#171717] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#7A6652]" />
+                <span>{isLocating ? "Detecting..." : customerLocation ? "Location Attached ✓" : "Auto-Detect Location"}</span>
+              </button>
+            </div>
+            {locationMessage && (
+              <p className="text-[11px] text-[#128C7E] font-medium flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <span>{locationMessage}</span>
+              </p>
+            )}
 
             <div>
               <label className="block text-xs font-bold text-[#171717] mb-1">

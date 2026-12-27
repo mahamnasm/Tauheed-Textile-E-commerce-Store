@@ -46,6 +46,14 @@ export const createOrderSchema = z.object({
   couponCode: z.string().max(30).optional().or(z.literal("")),
   items: z.array(orderItemSchema).min(1, "Order must contain at least one dress"),
   notes: z.string().max(500).optional().or(z.literal("")),
+  customerLocation: z
+    .object({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+      label: z.string().max(250).optional(),
+      source: z.enum(["GPS", "IP"]).optional(),
+    })
+    .optional(),
   bankTransferDetails: z
     .object({
       proofImage: z.string().optional(),
