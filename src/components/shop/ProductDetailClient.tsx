@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -22,7 +23,9 @@ import {
   Play,
   MessageCircle,
   Camera,
-  Upload
+  Upload,
+  ArrowRight,
+  Zap
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import ProductCard from "./ProductCard";
@@ -38,6 +41,7 @@ export default function ProductDetailClient({
   product,
   relatedProducts,
 }: ProductDetailClientProps) {
+  const router = useRouter();
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
 
   const variants = product.variants || [];
@@ -102,7 +106,7 @@ export default function ProductDetailClient({
   const effectivePrice = effectiveBasePrice + (defaultVariant?.priceAdjustment || 0);
   const isWishlisted = isInWishlist(product.id);
 
-  const handleAddToCart = () => {
+  const addSelectedItemToCart = () => {
     addToCart(
       {
         variantId: defaultVariant.id,
@@ -119,9 +123,17 @@ export default function ProductDetailClient({
       },
       quantity
     );
+  };
 
+  const handleAddToCart = () => {
+    addSelectedItemToCart();
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
+  };
+
+  const handleBuyNow = () => {
+    addSelectedItemToCart();
+    router.push("/checkout");
   };
 
   const nextImage = () => {
@@ -510,6 +522,19 @@ export default function ProductDetailClient({
                 </button>
               )}
             </div>
+
+            {/* Instant Buy Now (Animated Shimmer, Pulse & Slide Arrow) */}
+            {effectivePrice > 0 && (
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                className="btn-shimmer group w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#8A6220] via-[#B28A3E] to-[#8A6220] hover:from-[#7A5518] hover:via-[#9E7830] hover:to-[#7A5518] text-white text-xs sm:text-sm font-black uppercase tracking-[0.18em] flex items-center justify-center gap-2.5 shadow-lg shadow-[#B28A3E]/30 transition-all duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer"
+              >
+                <Zap className="w-4 h-4 fill-current animate-pulse" />
+                <span>Buy Now — Fast Checkout</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+              </button>
+            )}
 
             {/* Direct Order via WhatsApp (Animated Shimmer & Pulse Glow) */}
             <a
@@ -914,27 +939,36 @@ export default function ProductDetailClient({
       )}
 
       {/* Mobile Sticky Bar (Frosted Glass with Animated Touch Buttons) */}
-      <div className="fixed bottom-0 left-0 right-0 sm:hidden bg-white/90 backdrop-blur-2xl backdrop-saturate-150 border-t border-white/80 px-4 py-3 z-50 flex gap-3 shadow-[0_-4px_25px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)]" style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 12px), 12px)' }}>
+      <div className="fixed bottom-0 left-0 right-0 sm:hidden bg-white/90 backdrop-blur-2xl backdrop-saturate-150 border-t border-white/80 px-3 py-3 z-50 flex gap-2 shadow-[0_-4px_25px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)]" style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 12px), 12px)' }}>
         <button
           onClick={handleAddToCart}
-          className={`btn-shimmer flex-1 rounded-full py-3.5 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-90 cursor-pointer ${
+          className={`btn-shimmer flex-1 rounded-full py-3.5 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-90 cursor-pointer ${
             added ? "bg-[#1A6B3C] text-white shadow-[#1A6B3C]/30" : "bg-[#171717] text-white"
           }`}
         >
           {added ? <Check className="w-4 h-4 animate-bounce" /> : <ShoppingBag className="w-4 h-4" />}
-          <span>{added ? "ADDED TO BAG" : "ADD TO BAG"}</span>
+          <span>{added ? "ADDED" : "ADD TO BAG"}</span>
         </button>
+        {effectivePrice > 0 && (
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            className="btn-shimmer group flex-1 rounded-full py-3.5 bg-gradient-to-r from-[#8A6220] via-[#B28A3E] to-[#8A6220] text-white text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-[#B28A3E]/30 transition-all active:scale-90 cursor-pointer"
+          >
+            <Zap className="w-3.5 h-3.5 fill-current animate-pulse" />
+            <span>BUY NOW</span>
+          </button>
+        )}
         <a
           href={`https://wa.me/923400262732?text=${encodeURIComponent(
             `Salam Tauheed Textile, I want to order:\n"${product.title}" (SKU: ${product.sku})\nPrice: Rs. ${effectivePrice.toLocaleString()}\n\nProduct Link:\n${finalProductUrl}\n\nPlease confirm availability and booking details.`
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-shimmer animate-glow-emerald flex-shrink-0 bg-[#25D366] hover:bg-[#20BA5A] text-[#0A2612] rounded-full py-3.5 px-5 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-90 cursor-pointer"
+          className="btn-shimmer animate-glow-emerald flex-shrink-0 bg-[#25D366] hover:bg-[#20BA5A] text-[#0A2612] rounded-full py-3.5 px-3.5 text-xs font-black uppercase tracking-wider flex items-center justify-center shadow-md transition-all active:scale-90 cursor-pointer"
           aria-label="Order via WhatsApp"
         >
           <MessageCircle className="w-4 h-4 fill-current" />
-          <span>WhatsApp</span>
         </a>
       </div>
 
