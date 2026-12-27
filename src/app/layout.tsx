@@ -12,6 +12,7 @@ import ConsentGatedAnalytics from "@/components/common/ConsentGatedAnalytics";
 import OneSignalInit from "@/components/common/OneSignalInit";
 import { Toaster } from "react-hot-toast";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -137,6 +138,9 @@ export default async function RootLayout({
 
         {/* Vercel Speed Insights */}
         <SpeedInsights />
+
+        {/* Vercel Web Analytics */}
+        <Analytics />
       </body>
     </html>
   );
