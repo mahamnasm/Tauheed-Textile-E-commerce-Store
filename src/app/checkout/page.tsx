@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -110,6 +110,47 @@ export default function CheckoutPage() {
       setProvince(found.province);
     }
   };
+
+  // Restore saved customer details for repeat checkout autofill
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("tauheed_checkout_autofill");
+      if (!saved) return;
+      const parsed = JSON.parse(saved);
+      if (parsed.customerName) setCustomerName(parsed.customerName);
+      if (parsed.customerPhone) setCustomerPhone(parsed.customerPhone);
+      if (parsed.customerEmail) setCustomerEmail(parsed.customerEmail);
+      if (parsed.shippingAddress) setShippingAddress(parsed.shippingAddress);
+      if (parsed.nearestLandmark) setNearestLandmark(parsed.nearestLandmark);
+      if (parsed.city) {
+        const found = PAKISTAN_CITIES.find((c) => c.name.toLowerCase() === String(parsed.city).toLowerCase());
+        setCity(found ? found.name : parsed.city);
+        if (found) setProvince(found.province);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Persist customer details locally as they type so next order autofills
+  useEffect(() => {
+    try {
+      if (!customerName && !customerPhone && !shippingAddress) return;
+      localStorage.setItem(
+        "tauheed_checkout_autofill",
+        JSON.stringify({
+          customerName,
+          customerPhone,
+          customerEmail,
+          shippingAddress,
+          nearestLandmark,
+          city,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [customerName, customerPhone, customerEmail, shippingAddress, nearestLandmark, city]);
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -294,7 +335,7 @@ export default function CheckoutPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <form onSubmit={handleSubmitOrder} autoComplete="on" className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left Form: Customer & Shipping Details */}
         <div className="lg:col-span-7 space-y-8">
           {/* Contact Section */}
@@ -313,6 +354,8 @@ export default function CheckoutPage() {
                 </label>
                 <input
                   type="text"
+                  name="name"
+                  autoComplete="name"
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
@@ -327,6 +370,9 @@ export default function CheckoutPage() {
                 </label>
                 <input
                   type="tel"
+                  name="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
                   required
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
@@ -343,6 +389,9 @@ export default function CheckoutPage() {
               </label>
               <input
                 type="email"
+                name="email"
+                autoComplete="email"
+                inputMode="email"
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
                 placeholder="ayesha@example.com"
@@ -365,6 +414,8 @@ export default function CheckoutPage() {
                 Street Address, House / Flat #, Mohallah *
               </label>
               <textarea
+                name="street-address"
+                autoComplete="street-address"
                 required
                 rows={2}
                 value={shippingAddress}
@@ -381,6 +432,8 @@ export default function CheckoutPage() {
                 </label>
                 <input
                   type="text"
+                  name="address-line2"
+                  autoComplete="address-line2"
                   value={nearestLandmark}
                   onChange={(e) => setNearestLandmark(e.target.value)}
                   placeholder="e.g. Near Water Tank, Opp. Jamia Masjid"
@@ -393,6 +446,8 @@ export default function CheckoutPage() {
                   City *
                 </label>
                 <select
+                  name="address-level2"
+                  autoComplete="address-level2"
                   value={city}
                   onChange={(e) => handleCityChange(e.target.value)}
                   className="w-full text-xs p-3 border border-[#E7E1D8] rounded-xl focus:outline-none focus:border-[#7A6652] bg-[#F8F5F0] font-medium"
@@ -414,6 +469,8 @@ export default function CheckoutPage() {
                 </label>
                 <input
                   type="text"
+                  name="address-level1"
+                  autoComplete="address-level1"
                   readOnly
                   value={province}
                   className="w-full text-xs p-3 border border-[#E7E1D8] rounded-xl bg-[#F0EBE3] text-[#171717] font-medium"
