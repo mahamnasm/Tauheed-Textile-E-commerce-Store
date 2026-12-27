@@ -20,7 +20,6 @@ import {
   Package,
   Scissors,
   Play,
-  Image as ImageIcon,
   MessageCircle,
   Camera,
   Upload
@@ -56,8 +55,8 @@ export default function ProductDetailClient({
   const [added, setAdded] = useState(false);
   const [showZoomModal, setShowZoomModal] = useState(false);
   const [selectedCity, setSelectedCity] = useState("Karachi");
-  const [mediaMode, setMediaMode] = useState<"PHOTO" | "VIDEO">("PHOTO");
   const [productPageUrl, setProductPageUrl] = useState("");
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -91,6 +90,12 @@ export default function ProductDetailClient({
   };
 
   const images = product.images?.length > 0 ? product.images : [{ url: "/assets/hero-model.jpg" }];
+  const reelVideoUrl = product.runwayReelUrl || product.videoUrl || "";
+  const mediaItems: Array<{ type: "PHOTO" | "VIDEO"; url: string }> = [
+    ...images.map((img: any) => ({ type: "PHOTO" as const, url: img.url })),
+    ...(reelVideoUrl ? [{ type: "VIDEO" as const, url: reelVideoUrl }] : []),
+  ];
+  const activeMedia = mediaItems[selectedImageIndex] || mediaItems[0];
   const currentImage = images[selectedImageIndex] || images[0];
 
   const effectiveBasePrice = product.salePrice || product.basePrice;
@@ -120,11 +125,25 @@ export default function ProductDetailClient({
   };
 
   const nextImage = () => {
-    setSelectedImageIndex((prev) => (prev + 1) % images.length);
+    setSelectedImageIndex((prev) => (prev + 1) % mediaItems.length);
   };
 
   const prevImage = () => {
-    setSelectedImageIndex((prev) => (prev - 1 + images.length) % images.length);
+    setSelectedImageIndex((prev) => (prev - 1 + mediaItems.length) % mediaItems.length);
+  };
+
+  const handleGalleryTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null || mediaItems.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const deltaX = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(deltaX) < 40) return;
+    if (deltaX < 0) nextImage();
+    else prevImage();
   };
 
   const getCityDeliveryEstimate = (city: string) => {
@@ -218,72 +237,52 @@ export default function ProductDetailClient({
 
       {/* Main Grid: Gallery on Left, Details on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14">
-        {/* Left Column: Image Gallery & Video Reel */}
+        {/* Left Column: Unified Swipeable Photo & Runway Reel Gallery */}
         <div className="space-y-4">
-          {/* Media Switcher Tab (Only shown if videoUrl exists) */}
-          {product.videoUrl && (
-            <div className="flex gap-2 p-1 rounded-xl bg-[#F0EBE3] border border-[#E7E1D8] w-fit">
-              <button
-                onClick={() => setMediaMode("PHOTO")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  mediaMode === "PHOTO"
-                    ? "bg-white text-[#171717] shadow-sm"
-                    : "text-[#6B6259] hover:text-[#171717]"
-                }`}
-              >
-                <ImageIcon className="w-3.5 h-3.5" /> Photo Gallery
-              </button>
-              <button
-                onClick={() => setMediaMode("VIDEO")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  mediaMode === "VIDEO"
-                    ? "bg-white text-[#171717] shadow-sm"
-                    : "text-[#6B6259] hover:text-[#171717]"
-                }`}
-              >
-                <Play className="w-3.5 h-3.5 fill-current" /> Runway Reel
-              </button>
-            </div>
-          )}
-
-          {/* Media Viewport */}
-          {mediaMode === "VIDEO" && product.videoUrl ? (
-            <div className="relative aspect-[9/16] max-h-[620px] mx-auto rounded-2xl overflow-hidden bg-black shadow-lg">
-              <UniversalVideoPlayer
-                src={product.videoUrl}
-                poster={currentImage.url}
-                controls
-                autoPlay
-                loop
-                playsInline
-                className="w-full h-full object-cover"
-              />
-            </div>
-          ) : (
-            <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#F0EBE3] border border-[#E7E1D8] group">
+          {/* Media Viewport (Swipeable left/right across photos and Runway Reel) */}
+          <div
+            onTouchStart={handleGalleryTouchStart}
+            onTouchEnd={handleGalleryTouchEnd}
+            className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#F0EBE3] border border-[#E7E1D8] group touch-pan-y"
+          >
+            {activeMedia.type === "VIDEO" ? (
+              <div className="w-full h-full bg-black">
+                <UniversalVideoPlayer
+                  src={activeMedia.url}
+                  poster={images[0]?.url}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ) : (
               <Image
-                src={currentImage.url}
+                src={activeMedia.url}
                 alt={product.title}
                 fill
                 priority
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
+            )}
 
-              {/* Wishlist Button */}
-              <button
-                onClick={() => toggleWishlist(product.id)}
-                className={`absolute top-4 right-4 p-2.5 rounded-full transition-all backdrop-blur-md shadow-sm z-10 ${
-                  isWishlisted
-                    ? "bg-[#9B3D3D] text-white"
-                    : "bg-white/80 text-[#6B6259] hover:text-[#9B3D3D] hover:bg-white"
-                }`}
-                aria-label="Toggle Wishlist"
-              >
-                <Heart className={`w-5 h-5 ${isWishlisted ? "fill-current" : ""}`} />
-              </button>
+            {/* Wishlist Button */}
+            <button
+              onClick={() => toggleWishlist(product.id)}
+              className={`absolute top-4 right-4 p-2.5 rounded-full transition-all backdrop-blur-md shadow-sm z-10 ${
+                isWishlisted
+                  ? "bg-[#9B3D3D] text-white"
+                  : "bg-white/80 text-[#6B6259] hover:text-[#9B3D3D] hover:bg-white"
+              }`}
+              aria-label="Toggle Wishlist"
+            >
+              <Heart className={`w-5 h-5 ${isWishlisted ? "fill-current" : ""}`} />
+            </button>
 
-              {/* Expand / Zoom Button */}
+            {/* Expand / Zoom Button (for photos) */}
+            {activeMedia.type === "PHOTO" && (
               <button
                 onClick={() => setShowZoomModal(true)}
                 className="absolute bottom-4 right-4 p-2.5 rounded-full bg-white/80 text-[#171717] backdrop-blur-md hover:bg-white opacity-0 group-hover:opacity-100 transition-opacity z-10"
@@ -291,49 +290,47 @@ export default function ProductDetailClient({
               >
                 <Maximize2 className="w-4 h-4" />
               </button>
+            )}
 
-              {/* Prev / Next Arrows */}
-              {images.length > 1 && (
-                <>
-                  <button
-                    onClick={prevImage}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-[#171717] hover:bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                    aria-label="Previous image"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    onClick={nextImage}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-[#171717] hover:bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                    aria-label="Next image"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
-              )}
+            {/* Prev / Next Arrows */}
+            {mediaItems.length > 1 && (
+              <>
+                <button
+                  onClick={prevImage}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-[#171717] hover:bg-white shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10"
+                  aria-label="Previous media"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={nextImage}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-[#171717] hover:bg-white shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10"
+                  aria-label="Next media"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
 
-              {/* Image Counter Pill */}
-              {images.length > 1 && (
-                <div className="absolute bottom-4 left-4 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-mono tracking-wider backdrop-blur-sm z-10">
-                  {selectedImageIndex + 1} / {images.length}
-                </div>
-              )}
-            </div>
-          )}
+            {/* Media Counter Pill */}
+            {mediaItems.length > 1 && (
+              <div className="absolute bottom-4 left-4 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-mono tracking-wider backdrop-blur-sm z-10">
+                {selectedImageIndex + 1} / {mediaItems.length}
+                {activeMedia.type === "VIDEO" ? " • REEL" : ""}
+              </div>
+            )}
+          </div>
 
           {/* Thumbnails */}
-          {(images.length > 1 || product.videoUrl) && (
+          {mediaItems.length > 1 && (
             <div className="space-y-1">
               <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
                 {images.map((img: any, idx: number) => (
                   <button
                     key={idx}
-                    onClick={() => {
-                      setMediaMode("PHOTO");
-                      setSelectedImageIndex(idx);
-                    }}
+                    onClick={() => setSelectedImageIndex(idx)}
                     className={`relative w-16 sm:w-20 h-20 sm:h-24 rounded-lg overflow-hidden border-2 transition-all shrink-0 bg-[#F0EBE3] ${
-                      mediaMode === "PHOTO" && selectedImageIndex === idx
+                      selectedImageIndex === idx
                         ? "border-[#7A6652] ring-1 ring-[#7A6652]/30 scale-105"
                         : "border-transparent opacity-65 hover:opacity-100"
                     }`}
@@ -343,17 +340,17 @@ export default function ProductDetailClient({
                 ))}
 
                 {/* Video Reel Thumbnail in Slider */}
-                {product.videoUrl && (
+                {reelVideoUrl && (
                   <button
-                    onClick={() => setMediaMode("VIDEO")}
+                    onClick={() => setSelectedImageIndex(images.length)}
                     className={`relative w-16 sm:w-20 h-20 sm:h-24 rounded-lg overflow-hidden border-2 transition-all shrink-0 bg-black flex flex-col items-center justify-center text-white ${
-                      mediaMode === "VIDEO"
+                      selectedImageIndex === images.length
                         ? "border-[#7A6652] ring-1 ring-[#7A6652]/30 scale-105"
                         : "border-transparent opacity-75 hover:opacity-100"
                     }`}
-                    title="Watch Runway Reel"
+                    title="Swipe or tap for Runway Reel"
                   >
-                    <Image src={currentImage.url} alt="Video Thumbnail" fill className="object-cover opacity-50" />
+                    <Image src={images[0].url} alt="Video Thumbnail" fill className="object-cover opacity-50" />
                     <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center gap-1 z-10">
                       <div className="w-7 h-7 rounded-full bg-white/90 text-[#171717] flex items-center justify-center shadow">
                         <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
