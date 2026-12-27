@@ -104,8 +104,8 @@ export async function POST(req: NextRequest) {
       crossSellIds,
     } = body;
 
-    if (!title || !fabric) {
-      return jsonError("Title and Fabric are required fields.", 400);
+    if (!title || !String(title).trim()) {
+      return jsonError("Product Title is a required field.", 400);
     }
 
     // Auto-generate Article SKU if omitted
@@ -119,6 +119,24 @@ export async function POST(req: NextRequest) {
         ? parseFloat(String(basePrice))
         : 0;
     const safeBasePrice = Number.isFinite(parsedBasePrice) && parsedBasePrice >= 0 ? parsedBasePrice : 0;
+
+    const parsedPieceCount = parseInt(String(pieceCount ?? "3"), 10);
+    const safePieceCount = Number.isFinite(parsedPieceCount) && parsedPieceCount > 0 ? parsedPieceCount : 3;
+
+    const parsedWeight = weight !== undefined && weight !== null && String(weight).trim() !== "" ? parseFloat(String(weight)) : NaN;
+    const safeWeight = Number.isFinite(parsedWeight) && parsedWeight > 0 ? parsedWeight : (safePieceCount === 2 ? 0.8 : safePieceCount === 1 ? 0.5 : 1.0);
+
+    const parsedComparePrice = comparePrice !== undefined && comparePrice !== null && String(comparePrice).trim() !== "" ? parseFloat(String(comparePrice)) : NaN;
+    const safeComparePrice = Number.isFinite(parsedComparePrice) && parsedComparePrice >= 0 ? parsedComparePrice : null;
+
+    const parsedCostPrice = costPrice !== undefined && costPrice !== null && String(costPrice).trim() !== "" ? parseFloat(String(costPrice)) : NaN;
+    const safeCostPrice = Number.isFinite(parsedCostPrice) && parsedCostPrice >= 0 ? parsedCostPrice : 0;
+
+    const parsedInitialStock = parseInt(String(initialStock ?? "25"), 10);
+    const safeInitialStock = Number.isFinite(parsedInitialStock) && parsedInitialStock >= 0 ? parsedInitialStock : 25;
+
+    const parsedLowStock = parseInt(String(lowStockThreshold ?? "5"), 10);
+    const safeLowStock = Number.isFinite(parsedLowStock) && parsedLowStock >= 0 ? parsedLowStock : 5;
 
     // Process image list (supports 1 to unlimited images, e.g. 6, 8, 10+ images)
     let processedImages: string[] = [];
@@ -161,9 +179,13 @@ export async function POST(req: NextRequest) {
     const subcategoryRecord = subcategoryId
       ? await prisma.subcategory.findUnique({ where: { id: subcategoryId }, select: { name: true } })
       : null;
+    const resolvedFabric =
+      typeof fabric === "string" && fabric.trim()
+        ? fabric.trim()
+        : categoryRecord?.name || "Signature Textile";
     const autoSeo = generateProductSeoAeo({
       title,
-      fabric,
+      fabric: resolvedFabric,
       categoryName: categoryRecord?.name,
       subcategoryName: subcategoryRecord?.name,
       pieceCount,
@@ -178,13 +200,13 @@ export async function POST(req: NextRequest) {
         barcode: barcode || null,
         videoUrl: (runwayReelUrl || videoUrl || null) ? String(runwayReelUrl || videoUrl).trim() : null,
         runwayReelUrl: (runwayReelUrl || videoUrl || null) ? String(runwayReelUrl || videoUrl).trim() : null,
-        fabric,
+        fabric: resolvedFabric,
         workType: workType || "Signature Craft",
-        pieceCount: parseInt(pieceCount || "3", 10),
-        weight: weight ? parseFloat(weight) : (parseInt(pieceCount || "3", 10) === 2 ? 0.8 : (parseInt(pieceCount || "3", 10) === 1 ? 0.5 : 1.0)),
+        pieceCount: safePieceCount,
+        weight: safeWeight,
         basePrice: safeBasePrice,
-        comparePrice: comparePrice ? parseFloat(comparePrice) : null,
-        costPrice: costPrice ? parseFloat(costPrice) : 0,
+        comparePrice: safeComparePrice,
+        costPrice: safeCostPrice,
         categoryId: categoryId || null,
         subcategoryId: subcategoryId || null,
         collectionId: collectionId || null,
@@ -195,7 +217,7 @@ export async function POST(req: NextRequest) {
         metaDesc: (metaDesc && String(metaDesc).trim()) ? String(metaDesc).trim() : autoSeo.metaDesc,
         searchTags: Array.isArray(searchTags) ? searchTags.join(", ") : ((searchTags && String(searchTags).trim()) ? String(searchTags).trim() : autoSeo.searchTags),
         dimensions: dimensions ? String(dimensions).trim() : null,
-        lowStockThreshold: lowStockThreshold !== undefined ? parseInt(String(lowStockThreshold), 10) || 5 : 5,
+        lowStockThreshold: safeLowStock,
         status: status ? String(status).trim().toUpperCase() : "ACTIVE",
         isLimitedEdition: Boolean(isLimitedEdition),
         modelSpecs: modelSpecs ? String(modelSpecs).trim() : null,
@@ -221,7 +243,7 @@ export async function POST(req: NextRequest) {
               color: "Default",
               stitchedType: "Unstitched",
               priceAdjustment: 0,
-              stockQuantity: parseInt(initialStock || "25", 10),
+              stockQuantity: safeInitialStock,
             },
             {
               sku: `${cleanSku}-SM`,
@@ -229,7 +251,7 @@ export async function POST(req: NextRequest) {
               color: "Default",
               stitchedType: "Stitched",
               priceAdjustment: 2500,
-              stockQuantity: Math.max(5, Math.floor(parseInt(initialStock || "25", 10) / 3)),
+              stockQuantity: Math.max(5, Math.floor(safeInitialStock / 3)),
             },
             {
               sku: `${cleanSku}-MD`,
@@ -237,7 +259,7 @@ export async function POST(req: NextRequest) {
               color: "Default",
               stitchedType: "Stitched",
               priceAdjustment: 2500,
-              stockQuantity: Math.max(5, Math.floor(parseInt(initialStock || "25", 10) / 3)),
+              stockQuantity: Math.max(5, Math.floor(safeInitialStock / 3)),
             },
             {
               sku: `${cleanSku}-LG`,
@@ -245,7 +267,7 @@ export async function POST(req: NextRequest) {
               color: "Default",
               stitchedType: "Stitched",
               priceAdjustment: 2500,
-              stockQuantity: Math.max(5, Math.floor(parseInt(initialStock || "25", 10) / 3)),
+              stockQuantity: Math.max(5, Math.floor(safeInitialStock / 3)),
             },
           ],
         },
@@ -258,6 +280,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, product });
   } catch (err: unknown) {
+    const code = typeof err === "object" && err !== null && "code" in err ? (err as { code?: string }).code : undefined;
+    if (code === "P2002") {
+      return jsonError("A product with this SKU or URL slug already exists. Please change the SKU or slug and try again.", 409);
+    }
+    if (code === "P2003") {
+      return jsonError("Selected category, subcategory, or collection is invalid or no longer exists.", 400);
+    }
     return internalError("POST /api/admin/products error:", err);
   }
 }

@@ -34,7 +34,7 @@ export function hasValidMagicBytes(buffer: Buffer, ext: string): boolean {
     return buffer.subarray(0, 4).toString("ascii") === "%PDF";
   }
 
-  if (cleanExt === "avif" || cleanExt === "mp4") {
+  if (cleanExt === "avif" || cleanExt === "mp4" || cleanExt === "heic" || cleanExt === "heif") {
     return buffer.subarray(4, 8).toString("ascii") === "ftyp";
   }
 

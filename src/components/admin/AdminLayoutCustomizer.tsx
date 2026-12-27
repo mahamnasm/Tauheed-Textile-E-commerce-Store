@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { uploadAdminMediaFile } from "@/lib/clientUpload";
 import { 
   Sliders, 
   Video, 
@@ -111,26 +112,13 @@ export default function AdminLayoutCustomizer({
 
     setUploadingBanner(bannerIndex);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
+      const uploadedUrl = await uploadAdminMediaFile(file);
+      if (bannerIndex === 1) updateField("banner1Image", uploadedUrl);
+      else if (bannerIndex === 2) updateField("banner2Image", uploadedUrl);
+      else if (bannerIndex === 3) updateField("banner3Image", uploadedUrl);
+      else if (bannerIndex === 4) updateField("banner4Image", uploadedUrl);
 
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to upload image");
-
-      const uploadedUrl = data.url || data.urls?.[0];
-      if (uploadedUrl) {
-        if (bannerIndex === 1) updateField("banner1Image", uploadedUrl);
-        else if (bannerIndex === 2) updateField("banner2Image", uploadedUrl);
-        else if (bannerIndex === 3) updateField("banner3Image", uploadedUrl);
-        else if (bannerIndex === 4) updateField("banner4Image", uploadedUrl);
-
-        toast.success(`Banner ${bannerIndex} uploaded successfully!`, { icon: "📸" });
-      }
+      toast.success(`Banner ${bannerIndex} uploaded successfully!`, { icon: "📸" });
     } catch (err: any) {
       toast.error(err.message || "Failed to upload banner image");
     } finally {

@@ -14,6 +14,8 @@ const ALLOWED_ADMIN_EXTENSIONS = new Set([
   ".png",
   ".webp",
   ".avif",
+  ".heic",
+  ".heif",
   ".mp4",
 ]);
 
@@ -23,8 +25,32 @@ const ALLOWED_ADMIN_MIME_TYPES = new Set([
   "image/png",
   "image/webp",
   "image/avif",
+  "image/heic",
+  "image/heif",
   "video/mp4",
 ]);
+
+const MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/avif": ".avif",
+  "image/heic": ".heic",
+  "image/heif": ".heif",
+  "video/mp4": ".mp4",
+};
+
+const EXT_TO_MIME: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".heic": "image/heic",
+  ".heif": "image/heif",
+  ".mp4": "video/mp4",
+};
 
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin(req);
@@ -52,10 +78,6 @@ export async function POST(req: NextRequest) {
     }
 
     const uploadDir = path.join(process.cwd(), "public", "uploads");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-
     const savedUrls: string[] = [];
 
     for (const file of files) {
@@ -69,17 +91,21 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const rawExt = path.extname(file.name || "").toLowerCase();
-      if (!ALLOWED_ADMIN_EXTENSIONS.has(rawExt)) {
+      const mimeKey = (file.type || "").toLowerCase();
+      if (mimeKey && !ALLOWED_ADMIN_MIME_TYPES.has(mimeKey)) {
         return NextResponse.json(
-          { error: `File extension '${rawExt}' is not permitted. Only JPG, PNG, WEBP, AVIF, and MP4 files are allowed.` },
+          { error: `File MIME type '${file.type}' is invalid.` },
           { status: 400 }
         );
       }
 
-      if (file.type && !ALLOWED_ADMIN_MIME_TYPES.has(file.type.toLowerCase())) {
+      let rawExt = path.extname(file.name || "").toLowerCase();
+      if (!rawExt && mimeKey && MIME_TO_EXT[mimeKey]) {
+        rawExt = MIME_TO_EXT[mimeKey];
+      }
+      if (!ALLOWED_ADMIN_EXTENSIONS.has(rawExt)) {
         return NextResponse.json(
-          { error: `File MIME type '${file.type}' is invalid.` },
+          { error: `File extension '${rawExt}' is not permitted. Only JPG, PNG, WEBP, AVIF, HEIC, and MP4 files are allowed.` },
           { status: 400 }
         );
       }
@@ -113,12 +139,14 @@ export async function POST(req: NextRequest) {
 
       const uniqueId = crypto.randomUUID();
       const filename = `media_${Date.now()}_${uniqueId}${finalExt}`;
-      const mime = finalExt === ".webp" ? "image/webp" : finalExt === ".png" ? "image/png" : "image/jpeg";
-      const fallbackDataUrl = `data:${mime};base64,${finalBuffer.toString("base64")}`;
+      const mime = EXT_TO_MIME[finalExt] || "image/jpeg";
 
       // In development, also save local copy for quick offline preview
       if (process.env.NODE_ENV !== "production") {
         try {
+          if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+          }
           const filePath = path.join(uploadDir, filename);
           fs.writeFileSync(filePath, finalBuffer);
         } catch {
@@ -126,11 +154,12 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // Upload to Permanent Cloud CDN (Cloudinary / ImgBB) with persistent database fallback
+      // Upload strictly to Cloudinary CDN
       const cdnResult = await uploadMediaToCdn(finalBuffer, {
         filename,
         mimeType: mime,
         folder: "tauheed-textile/products",
+        requireCloudinary: true,
       });
 
       savedUrls.push(cdnResult.url);
@@ -140,9 +169,14 @@ export async function POST(req: NextRequest) {
       success: true,
       urls: savedUrls,
       url: savedUrls[0],
+      provider: "CLOUDINARY",
     });
   } catch (error: any) {
     console.error("Admin file upload error:", error);
-    return NextResponse.json({ error: "File upload failed. Please try again." }, { status: 500 });
+    const message =
+      typeof error?.message === "string" && error.message.startsWith("Cloudinary")
+        ? error.message
+        : "File upload failed. Please try again.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
