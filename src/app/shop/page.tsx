@@ -114,6 +114,17 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       whereClause.category = {
         slug: { in: ["net-formals", "organza-formals", "bridal-maxies", "chiffon-formal"] },
       };
+    } else if (category === "sale") {
+      whereClause.AND = [
+        ...(whereClause.AND || []),
+        {
+          OR: [
+            { category: { slug: "sale" } },
+            { isSale: true },
+            { salePrice: { not: null } },
+          ],
+        },
+      ];
     } else {
       whereClause.category = { slug: category };
     }

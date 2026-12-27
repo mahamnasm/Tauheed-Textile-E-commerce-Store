@@ -40,6 +40,7 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
     isCartOpen ||
     pathname === "/cart" ||
     pathname === "/checkout" ||
+    pathname === "/track-order" ||
     pathname?.startsWith("/order-confirmation");
 
   const isStorefrontVisible = !pathname?.startsWith("/admin") && !isHiddenInCart;

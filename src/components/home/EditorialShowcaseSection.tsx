@@ -71,6 +71,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
             alt={featuredBanner.title}
             fill
             quality={95}
+            loading="eager"
             sizes="(max-width: 1280px) 100vw, 1280px"
             className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
           />
@@ -107,6 +108,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
                 alt={card.title}
                 fill
                 quality={95}
+                loading="eager"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
               />
