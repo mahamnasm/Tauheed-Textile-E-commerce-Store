@@ -86,6 +86,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
               src={featuredBanner.image}
               alt={featuredBanner.title}
               fill
+              quality={95}
               sizes="(max-width: 1024px) 100vw, 58vw"
               className="object-cover object-top"
             />
@@ -104,6 +105,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
                   src={card.image}
                   alt={card.title}
                   fill
+                  quality={95}
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-top"
                 />

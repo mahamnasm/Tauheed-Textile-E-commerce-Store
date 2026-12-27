@@ -26,7 +26,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "New In 2026",
     slug: "new-in-2026",
     href: "/shop?isNewArrival=true",
-    image: "/assets/hero-model.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1795035242/tauheed-textile/products/sfa5kjiprwdgkdevnuuj.jpg",
     badge: "Just Arrived",
   },
   {
@@ -34,7 +34,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Lawn & Summer",
     slug: "lawn-summer",
     href: "/shop?category=lawn-summer",
-    image: "/assets/banners/banner-lawn.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796561569/tauheed-textile/products/giamj3cxzmxqomesfefl.jpg",
     badge: "Pure Cotton",
   },
   {
@@ -42,7 +42,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Lawn Formals",
     slug: "lawn-formals",
     href: "/shop?category=lawn-formals",
-    image: "/assets/products/prod-bano-printed.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796563563/tauheed-textile/products/wtvki3slllxff2yufa2l.jpg",
     badge: "Festive Lawn",
   },
   {
@@ -50,7 +50,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Chiffon & Formal",
     slug: "chiffon-formal",
     href: "/shop?category=chiffon-formal",
-    image: "/assets/banners/banner-chiffon.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796557468/tauheed-textile/products/sc5phnoaobzi15iwetzz.jpg",
     badge: "Hand Embellished",
   },
   {
@@ -58,7 +58,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Silk Collection",
     slug: "silk",
     href: "/shop?category=silk",
-    image: "/assets/banners/banner-festive.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1798375043/tauheed-textile/products/rrsvnmypy8k3khuxit6a.jpg",
     badge: "Raw & Medium Silk",
   },
   {
@@ -66,7 +66,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Net Formals",
     slug: "net-formals",
     href: "/shop?category=net-formals",
-    image: "/assets/products/prod-noor-bridal.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796564090/tauheed-textile/products/wfvzujnjcicl8rluligc.jpg",
     badge: "Luxury Net",
   },
   {
@@ -74,7 +74,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Organza Formals",
     slug: "organza-formals",
     href: "/shop?category=organza-formals",
-    image: "/assets/products/prod-zehra-chiffon.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796566376/tauheed-textile/products/qhdbddn6sajppvc9cgdr.jpg",
     badge: "Zardozi Work",
   },
   {
@@ -82,7 +82,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Bridal Maxies",
     slug: "bridal-maxies",
     href: "/shop?category=bridal-maxies",
-    image: "/assets/prod-bridal.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1793010483/tauheed-textile/products/e9he8t6xarl6qhfcdyrp.jpg",
     badge: "Royal Couture",
   },
   {
@@ -90,7 +90,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Sarees",
     slug: "saries",
     href: "/shop?category=saries",
-    image: "/assets/prod-nafasat.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796557979/tauheed-textile/products/x8kjci21qrrq0noqb478.jpg",
     badge: "Graceful Drapes",
   },
   {
@@ -98,7 +98,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Winter Collection",
     slug: "winter-collection",
     href: "/shop?category=winter-collection",
-    image: "/assets/products/prod-aira-velvet.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796559376/tauheed-textile/products/o5y0dkvsexd2k2y1ytbp.jpg",
     badge: "Velvet & Pashmina",
   },
   {
@@ -106,7 +106,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     name: "Sale & Clearance",
     slug: "sale",
     href: "/shop?category=sale",
-    image: "/assets/banners/banner-sale.jpg",
+    image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796556788/tauheed-textile/products/zc3cgvnz6yj2u5ul4ryr.jpg",
     badge: "Up to 50% Off",
     isSale: true,
   },
@@ -184,8 +184,9 @@ export default function HomeCategoriesSection({
               src={cat.image}
               alt={cat.name}
               fill
+              quality={95}
               className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-              sizes="240px"
+              sizes="(max-width: 640px) 420px, 480px"
             />
 
             {/* Gradient Overlay */}

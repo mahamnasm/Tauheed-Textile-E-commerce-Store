@@ -183,6 +183,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
                     alt={banner.title}
                     fill
                     priority={index === 0}
+                    quality={95}
                     className="object-cover object-top"
                     sizes="(max-width: 1024px) 100vw, 58vw"
                   />
