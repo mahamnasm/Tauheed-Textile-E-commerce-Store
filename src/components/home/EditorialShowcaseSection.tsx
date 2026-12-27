@@ -39,7 +39,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
       link: settings.editorial2Link || "/shop",
     },
     {
-      image: settings.editorial3Image || "/assets/products/prod-aira-velvet.jpg",
+      image: settings.editorial3Image || "/assets/banners/banner-velvet.jpg",
       kicker: settings.editorial3Kicker || "FINAL DAYS",
       title: settings.editorial3Title || "Last Chance",
       subtitle: settings.editorial3Subtitle || "Ends 31 January 2027",

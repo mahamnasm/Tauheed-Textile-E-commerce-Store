@@ -56,7 +56,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
     },
     {
       id: "banner-4",
-      image: settings?.banner4Image || "/assets/products/prod-aira-velvet.jpg",
+      image: settings?.banner4Image || "/assets/banners/banner-velvet.jpg",
       tag: settings?.banner4Tag || "WINTER EDIT",
       title: settings?.banner4Title || "Winter Wear",
       subtitle: settings?.banner4Subtitle || "Velvet & marina shawls",

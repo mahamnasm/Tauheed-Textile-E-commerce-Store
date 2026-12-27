@@ -265,7 +265,7 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   banner3BtnText: "Explore Women",
   banner3Link: "/shop?category=chiffon-formal",
 
-  banner4Image: "/assets/products/prod-aira-velvet.jpg",
+  banner4Image: "/assets/banners/banner-velvet.jpg",
   banner4Tag: "WINTER EDIT",
   banner4Title: "Winter Wear",
   banner4Subtitle: "Velvet & marina shawls",
@@ -293,7 +293,7 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   editorial2BtnText: "Shop Now",
   editorial2Link: "/shop",
 
-  editorial3Image: "/assets/products/prod-aira-velvet.jpg",
+  editorial3Image: "/assets/banners/banner-velvet.jpg",
   editorial3Kicker: "FINAL DAYS",
   editorial3Title: "Last Chance",
   editorial3Tag: "ENDS 31 JANUARY 2027",
