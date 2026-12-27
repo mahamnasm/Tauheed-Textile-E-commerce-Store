@@ -122,6 +122,35 @@ export interface SiteLayoutSettings {
   banner4Subtitle: string;
   banner4BtnText: string;
   banner4Link: string;
+
+  // 11. Editorial Showcase (After Runway Reels)
+  showEditorialShowcase: boolean;
+  editorialShowcaseTitle: string;
+  editorialShowcaseSubtitle: string;
+
+  editorial1Image: string;
+  editorial1Kicker: string;
+  editorial1Title: string;
+  editorial1Tag: string;
+  editorial1Subtitle: string;
+  editorial1BtnText: string;
+  editorial1Link: string;
+
+  editorial2Image: string;
+  editorial2Kicker: string;
+  editorial2Title: string;
+  editorial2Tag: string;
+  editorial2Subtitle: string;
+  editorial2BtnText: string;
+  editorial2Link: string;
+
+  editorial3Image: string;
+  editorial3Kicker: string;
+  editorial3Title: string;
+  editorial3Tag: string;
+  editorial3Subtitle: string;
+  editorial3BtnText: string;
+  editorial3Link: string;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
@@ -242,6 +271,35 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   banner4Subtitle: "Timeless ivory & antique gold ensembles for weddings and soirees",
   banner4BtnText: "SHOP COLLECTION",
   banner4Link: "/shop?category=silk",
+
+  // 11. Editorial Showcase (After Runway Reels)
+  showEditorialShowcase: true,
+  editorialShowcaseTitle: "Curated Seasonal Edits",
+  editorialShowcaseSubtitle: "Exclusive collections crafted for every occasion",
+
+  editorial1Image: "/assets/banners/banner-sale.jpg",
+  editorial1Kicker: "TAUHEED TEXTILE",
+  editorial1Title: "SALE UP TO 50% OFF",
+  editorial1Tag: "LIMITED TIME OFFER",
+  editorial1Subtitle: "Exclusive markdowns on luxury stitched & unstitched",
+  editorial1BtnText: "SHOP SALE",
+  editorial1Link: "/shop?category=sale",
+
+  editorial2Image: "/assets/banners/banner-chiffon.jpg",
+  editorial2Kicker: "TAUHEED TEXTILE",
+  editorial2Title: "FORMAL COLLECTION",
+  editorial2Tag: "NEW ARTICLES",
+  editorial2Subtitle: "Exclusive party wear & hand-embellished chiffons",
+  editorial2BtnText: "SHOP NOW",
+  editorial2Link: "/shop?category=chiffon-formal",
+
+  editorial3Image: "/assets/products/prod-aira-velvet.jpg",
+  editorial3Kicker: "TAUHEED TEXTILE",
+  editorial3Title: "VELVET COLLECTION",
+  editorial3Tag: "NEW ARTICLES",
+  editorial3Subtitle: "Regal micro-velvet & Kashmiri tilla shawls",
+  editorial3BtnText: "SHOP NOW",
+  editorial3Link: "/shop?category=winter-collection",
 };
 
 const getCachedSiteSettings = unstable_cache(

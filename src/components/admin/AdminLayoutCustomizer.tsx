@@ -100,6 +100,7 @@ export default function AdminLayoutCustomizer({
   const [isAddingVideo, setIsAddingVideo] = useState(false);
 
   const [uploadingBanner, setUploadingBanner] = useState<number | null>(null);
+  const [uploadingEditorial, setUploadingEditorial] = useState<number | null>(null);
 
   // Field change helper
   const updateField = <K extends keyof SiteLayoutSettings>(key: K, value: SiteLayoutSettings[K]) => {
@@ -123,6 +124,24 @@ export default function AdminLayoutCustomizer({
       toast.error(err.message || "Failed to upload banner image");
     } finally {
       setUploadingBanner(null);
+      e.target.value = "";
+    }
+  };
+
+  const handleEditorialFileUpload = async (cardIndex: 1 | 2 | 3, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingEditorial(cardIndex);
+    try {
+      const uploadedUrl = await uploadAdminMediaFile(file);
+      const imageKey = `editorial${cardIndex}Image` as keyof SiteLayoutSettings;
+      updateField(imageKey, uploadedUrl as any);
+      toast.success(`Editorial Banner ${cardIndex} uploaded!`, { icon: "📸" });
+    } catch (err: any) {
+      toast.error(err.message || "Failed to upload editorial image");
+    } finally {
+      setUploadingEditorial(null);
       e.target.value = "";
     }
   };
@@ -1717,6 +1736,7 @@ export default function AdminLayoutCustomizer({
                 { name: "1. Categories", active: settings.showCategories !== false },
                 { name: "2. New Arrivals", active: settings.showTrending !== false },
                 { name: "3. Runway Reels", active: settings.showVideos !== false },
+                { name: "3b. Editorial Edits", active: settings.showEditorialShowcase !== false },
                 { name: "4. Trust Perks", active: settings.showTrustPerks !== false },
                 { name: "5. Reviews", active: settings.showReviews !== false },
                 { name: "6. Heritage", active: settings.showHeritage !== false },
@@ -1861,6 +1881,127 @@ export default function AdminLayoutCustomizer({
                 placeholder="Runway Watch & Buy"
                 className="w-full px-4 py-2.5 text-xs rounded-xl border border-sand-300 focus:outline-none focus:border-gold-500 font-bold"
               />
+            </div>
+
+            {/* 4b. Editorial Collection Banners (After Runway Reels) */}
+            <div className="pt-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-brand-950 font-serif">4b. Editorial Collection Banners (After Runway Reels)</h3>
+                  <p className="text-xs text-brand-500">3 customizable editorial photo banners (Sale, Formal Collection, Velvet Collection) with direct Cloudinary upload</p>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings.showEditorialShowcase !== false}
+                    onChange={(e) => updateField("showEditorialShowcase", e.target.checked)}
+                    className="w-4 h-4 rounded text-gold-600 focus:ring-gold-500"
+                  />
+                  <span className="text-xs font-bold text-brand-900">Show Section</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={settings.editorialShowcaseTitle}
+                  onChange={(e) => updateField("editorialShowcaseTitle", e.target.value)}
+                  placeholder="Curated Seasonal Edits"
+                  className="w-full px-4 py-2.5 text-xs rounded-xl border border-sand-300 focus:outline-none focus:border-gold-500 font-bold"
+                />
+                <input
+                  type="text"
+                  value={settings.editorialShowcaseSubtitle}
+                  onChange={(e) => updateField("editorialShowcaseSubtitle", e.target.value)}
+                  placeholder="Exclusive collections crafted for every occasion"
+                  className="w-full px-4 py-2.5 text-xs rounded-xl border border-sand-300 focus:outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {([1, 2, 3] as const).map((idx) => {
+                  const imgKey = `editorial${idx}Image` as keyof SiteLayoutSettings;
+                  const kickerKey = `editorial${idx}Kicker` as keyof SiteLayoutSettings;
+                  const titleKey = `editorial${idx}Title` as keyof SiteLayoutSettings;
+                  const tagKey = `editorial${idx}Tag` as keyof SiteLayoutSettings;
+                  const subKey = `editorial${idx}Subtitle` as keyof SiteLayoutSettings;
+                  const btnKey = `editorial${idx}BtnText` as keyof SiteLayoutSettings;
+                  const linkKey = `editorial${idx}Link` as keyof SiteLayoutSettings;
+
+                  return (
+                    <div key={idx} className="p-4 rounded-2xl bg-sand-50/70 border border-sand-200 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-brand-950">
+                          Banner {idx} {idx === 1 ? "(Wide Top)" : "(Grid Card)"}
+                        </span>
+                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-950 text-white text-[10px] font-bold hover:bg-brand-800 transition-colors">
+                          <Upload className="w-3 h-3" />
+                          <span>{uploadingEditorial === idx ? "Uploading..." : "Upload Photo"}</span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/avif"
+                            onChange={(e) => handleEditorialFileUpload(idx, e)}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                      <input
+                        type="text"
+                        value={(settings[imgKey] as string) || ""}
+                        onChange={(e) => updateField(imgKey, e.target.value as any)}
+                        placeholder="Image URL (/assets/... or Cloudinary)"
+                        className="w-full px-3 py-2 text-[11px] rounded-xl border border-sand-300 bg-white focus:outline-none focus:border-gold-500"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={(settings[kickerKey] as string) || ""}
+                          onChange={(e) => updateField(kickerKey, e.target.value as any)}
+                          placeholder="Kicker (TAUHEED TEXTILE)"
+                          className="w-full px-3 py-2 text-[11px] rounded-xl border border-sand-300 bg-white focus:outline-none focus:border-gold-500"
+                        />
+                        <input
+                          type="text"
+                          value={(settings[tagKey] as string) || ""}
+                          onChange={(e) => updateField(tagKey, e.target.value as any)}
+                          placeholder="Tag (NEW ARTICLES)"
+                          className="w-full px-3 py-2 text-[11px] rounded-xl border border-sand-300 bg-white focus:outline-none focus:border-gold-500"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={(settings[titleKey] as string) || ""}
+                        onChange={(e) => updateField(titleKey, e.target.value as any)}
+                        placeholder="Banner Heading"
+                        className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-sand-300 bg-white focus:outline-none focus:border-gold-500"
+                      />
+                      <input
+                        type="text"
+                        value={(settings[subKey] as string) || ""}
+                        onChange={(e) => updateField(subKey, e.target.value as any)}
+                        placeholder="Subtitle"
+                        className="w-full px-3 py-2 text-[11px] rounded-xl border border-sand-300 bg-white focus:outline-none focus:border-gold-500"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={(settings[btnKey] as string) || ""}
+                          onChange={(e) => updateField(btnKey, e.target.value as any)}
+                          placeholder="Button (SHOP NOW)"
+                          className="w-full px-3 py-2 text-[11px] rounded-xl border border-sand-300 bg-white focus:outline-none focus:border-gold-500 font-semibold"
+                        />
+                        <input
+                          type="text"
+                          value={(settings[linkKey] as string) || ""}
+                          onChange={(e) => updateField(linkKey, e.target.value as any)}
+                          placeholder="/shop?category=..."
+                          className="w-full px-3 py-2 text-[11px] rounded-xl border border-sand-300 bg-white focus:outline-none focus:border-gold-500"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             {/* 5. Customer Reviews */}

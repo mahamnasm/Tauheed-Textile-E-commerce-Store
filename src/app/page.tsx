@@ -7,6 +7,7 @@ import { getSiteSettings } from "@/lib/settings";
 import HomeClientSection from "@/components/home/HomeClientSection";
 import HeroBannerSlider from "@/components/home/HeroBannerSlider";
 import RunwayReelsSection from "@/components/home/RunwayReelsSection";
+import EditorialShowcaseSection from "@/components/home/EditorialShowcaseSection";
 import HomeCategoriesSection from "@/components/home/HomeCategoriesSection";
 import HomeReviewsSlider from "@/components/home/HomeReviewsSlider";
 import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES } from "@/lib/fallbackProducts";
@@ -317,6 +318,11 @@ export default async function HomePage() {
       {/* 4. RUNWAY WATCH & BUY (HORIZONTAL SCROLLABLE) */}
       {settings.showVideos && videos.length > 0 && (
         <RunwayReelsSection videos={videos} title={settings.videosTitle} />
+      )}
+
+      {/* 4B. EDITORIAL SEASONAL SHOWCASE (AFTER RUNWAY REELS) */}
+      {settings.showEditorialShowcase !== false && (
+        <EditorialShowcaseSection settings={settings} />
       )}
 
       {/* 5. WHY SHOP WITH US (TRUST PERKS) */}
