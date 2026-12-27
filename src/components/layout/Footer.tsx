@@ -499,7 +499,7 @@ export default function Footer({ initialSettings }: FooterProps) {
       </div>
 
       {/* Copyright Strip & Discreet Admin Access */}
-      <div className="bg-[#E7E1D8] py-3 border-t border-[#DDD6CC]">
+      <div className="bg-[#E7E1D8] pt-3 pb-16 sm:pb-6 border-t border-[#DDD6CC]">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B6259]">
           <p>
             © 2026 Tauheed Textile. All rights reserved. Made with ❤️ in Pakistan.

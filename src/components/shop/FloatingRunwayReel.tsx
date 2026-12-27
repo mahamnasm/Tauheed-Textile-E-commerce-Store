@@ -36,7 +36,7 @@ export default function FloatingRunwayReel({
       {/* the sticky "Add to Bag" & "WhatsApp" taskbar (height ~75px). */}
       {/* ============================================================ */}
       <div
-        className="fixed bottom-24 sm:bottom-8 right-4 sm:right-6 z-40 animate-fadeIn"
+        className="fixed bottom-24 sm:bottom-8 left-4 sm:left-6 z-40 animate-fadeIn"
         role="region"
         aria-label="Floating Runway Reel"
       >

@@ -241,9 +241,9 @@ export default async function HomePage() {
       customerName: "Maham Khan",
       reviewerCity: "Multan, Cantt",
       rating: 5,
-      title: "Advance Payment 5% Discount Received",
+      title: "Advance Payment 2% Discount Received",
       comment:
-        "EasyPaisa se advance payment ki thi, flat 5% off mil gaya aur receipt upload karne par foran confirmation message aa gaya WhatsApp pe. Customer service bohot cooperative aur polite hai.",
+        "EasyPaisa se advance payment ki thi, flat 2% off mil gaya aur receipt upload karne par foran confirmation message aa gaya WhatsApp pe. Customer service bohot cooperative aur polite hai.",
       imageUrl: "/assets/reel-1.jpg",
     },
     {

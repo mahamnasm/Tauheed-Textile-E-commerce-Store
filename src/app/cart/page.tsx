@@ -168,12 +168,12 @@ export default function CartPage() {
                 <span className="font-bold text-brand-950">Rs. {cartSubtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between">
-                <span>Standard Delivery (Pakistan)</span>
+                <span>Estimated Delivery (From Rs. 150)</span>
                 <span className="font-bold text-brand-950">
                   {cartSubtotal >= FREE_SHIPPING_THRESHOLD ? (
                     <span className="text-emerald-700 font-bold">FREE</span>
                   ) : (
-                    "Rs. 250"
+                    "Rs. 150"
                   )}
                 </span>
               </div>
@@ -182,7 +182,7 @@ export default function CartPage() {
             <div className="pt-4 border-t border-sand-200 flex justify-between items-baseline">
               <span className="font-serif font-bold text-base text-brand-950">Estimated Total</span>
               <span className="font-serif font-bold text-2xl text-gold-700">
-                Rs. {(cartSubtotal + (cartSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 250)).toLocaleString()}
+                Rs. {(cartSubtotal + (cartSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 150)).toLocaleString()}
               </span>
             </div>
 

@@ -95,13 +95,13 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
           </div>
         </Link>
 
-        {/* Bottom 2-Column Editorial Banners */}
+        {/* Bottom 2-Column Portrait Editorial Banners (Full Model & Outfit Visible) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {pairBanners.map((card, idx) => (
             <Link
               key={idx}
               href={card.link}
-              className="group relative block w-full h-[340px] sm:h-[400px] rounded-2xl overflow-hidden bg-[#1F1C18] shadow-md"
+              className="group relative block w-full aspect-[4/5] rounded-2xl overflow-hidden bg-[#1F1C18] shadow-md"
             >
               <Image
                 src={card.image}
@@ -110,7 +110,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
                 quality={95}
                 loading="eager"
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 

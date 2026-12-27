@@ -151,7 +151,7 @@ export default function AbandonedCartRetention() {
   };
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText("SAVE5");
+    navigator.clipboard.writeText("TAUHEED10");
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2500);
   };
@@ -244,7 +244,7 @@ export default function AbandonedCartRetention() {
                   className="px-2.5 py-1 rounded-lg bg-white border border-[#F5D87E] text-[11px] font-mono font-bold text-[#7A5C00] flex items-center gap-1 hover:bg-[#FEF3CD]"
                 >
                   {copiedCode ? <Check className="w-3.5 h-3.5 text-[#1A6B3C]" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedCode ? "COPIED" : "SAVE5"}</span>
+                  <span>{copiedCode ? "COPIED" : "TAUHEED10"}</span>
                 </button>
               </div>
               <p className="text-xs text-[#7A5C00] leading-relaxed">
@@ -259,7 +259,7 @@ export default function AbandonedCartRetention() {
                 onClick={handleDismissModal}
                 className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-black text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all"
               >
-                <span>Complete Checkout (Save 5%)</span>
+                <span>Complete Checkout (2% Off Advance Pay)</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
 

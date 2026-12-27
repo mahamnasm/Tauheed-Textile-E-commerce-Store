@@ -147,7 +147,7 @@ export default function ProductDetailClient({
   };
 
   const getCityDeliveryEstimate = (city: string) => {
-    if (city === "Karachi") return "1-2 Working Days (Flat Rs. 350)";
+    if (city === "Karachi") return "1-2 Working Days (Rs. 150 subsidized)";
     if (["Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Sialkot", "Gujranwala"].includes(city)) {
       return "4-5 Working Days (Weight-Based)";
     }

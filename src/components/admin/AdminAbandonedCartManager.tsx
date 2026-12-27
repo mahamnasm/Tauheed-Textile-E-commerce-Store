@@ -110,7 +110,7 @@ export default function AdminAbandonedCartManager({ initialCarts }: AdminAbandon
     const message = `Salam ${name}! We noticed you reserved the following unstitched suit(s) at Tᗩᑌᕼᗴᗴᗪ Tᗴ᙭TIᒪᗴ:\n\n` +
       `🛍️ *Items:* ${itemNames}\n` +
       `💰 *Total:* Rs. ${cart.subtotal.toLocaleString()}\n\n` +
-      `Would you like us to confirm this order for you with *Flat 5% Off* (Code: SAVE5) and Free Nationwide Delivery on orders over Rs. 10,000? Let us know your delivery address!`;
+      `Would you like us to confirm this order for you with *Flat 2% Off* on Advance Payment and Free Nationwide Delivery on orders over Rs. 10,000? Let us know your delivery address!`;
 
     if (targetPhone) {
       return `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
