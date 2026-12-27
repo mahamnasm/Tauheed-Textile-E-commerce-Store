@@ -1,4 +1,4 @@
-services:
+﻿services:
   - type: web
     name: tauheed-textile
     env: node
@@ -8,8 +8,9 @@ services:
     startCommand: npm run start
     envVars:
       - key: DATABASE_URL
-        value: postgresql://neondb_owner:npg_sDFJWa1k7dZx@ep-lucky-wave-aeftpyv1-pooler.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+        sync: false
       - key: NODE_ENV
         value: production
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
+
