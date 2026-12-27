@@ -37,7 +37,7 @@ export default function HomeClientSection({
       {/* Section Header & Tab Selectors */}
       <div className="flex flex-col items-center mb-8 gap-5">
         <SectionHeading
-          title={activeTab === "new" ? "New Arrivals" : activeTab === "bestseller" ? "Bestsellers" : "Signature Ensembles"}
+          title="New Arrivals"
           subtitle="Discover what's new"
         />
 
