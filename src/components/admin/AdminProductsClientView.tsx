@@ -73,8 +73,27 @@ export default function AdminProductsClientView({
 
   // Dynamic local state for immediate reactive UI updates
   const [productList, setProductList] = useState<any[]>(products);
+  const [adminSearchQuery, setAdminSearchQuery] = useState("");
   const [categoryList, setCategoryList] = useState<CategoryOptionItem[]>(categories);
   const [collectionsList, setCollectionsList] = useState<any[]>(collections);
+
+  const filteredProductList = React.useMemo(() => {
+    const q = adminSearchQuery.trim().toLowerCase();
+    if (!q) return productList;
+    return productList.filter((p) =>
+      [
+        p.title,
+        p.sku,
+        p.fabric,
+        p.category?.name,
+        p.subcategory?.name,
+        p.collection?.name,
+        p.searchTags,
+      ]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(q))
+    );
+  }, [productList, adminSearchQuery]);
 
   // Sync props if changed
   React.useEffect(() => {
@@ -1350,9 +1369,75 @@ export default function AdminProductsClientView({
         </div>
       )}
 
+      {/* Search Products & Quick Add Bar */}
+      <div className="bg-white rounded-2xl border border-sand-200 p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-sand-400 pointer-events-none" />
+          <input
+            type="text"
+            value={adminSearchQuery}
+            onChange={(e) => setAdminSearchQuery(e.target.value)}
+            placeholder="Search products by name, SKU, fabric, or category..."
+            aria-label="Search products"
+            className="w-full pl-10 pr-9 py-2.5 text-xs rounded-xl border border-sand-300 bg-sand-50/50 focus:bg-white focus:outline-none focus:border-gold-500 text-brand-950"
+          />
+          {adminSearchQuery && (
+            <button
+              type="button"
+              onClick={() => setAdminSearchQuery("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-500 hover:bg-sand-200 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <span className="text-[11px] font-semibold text-brand-600">
+            Showing <span className="font-bold text-brand-950">{filteredProductList.length}</span> of {productList.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              if (adminSearchQuery.trim() && !title.trim()) {
+                setTitle(adminSearchQuery.trim());
+              }
+              setVideoUrl("");
+              setSeoManuallyEdited(false);
+              if (!sku.trim()) setSku(generateArticleSku(categoryId, adminSearchQuery.trim() || title));
+              if (universalAutoApplyNew && parseFloat(universalDiscountPct) > 0) {
+                setDiscountPercent(universalDiscountPct);
+                setIsSale(true);
+              }
+              setIsModalOpen(true);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-brand-900 hover:bg-brand-950 text-sand-50 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5 text-gold-400" /> Add Product
+          </button>
+        </div>
+      </div>
+
       {/* Catalog Mobile Cards + Desktop Table */}
       <div className="space-y-3 md:hidden">
-        {productList.map((p) => {
+        {filteredProductList.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-sand-200 p-8 text-center space-y-3">
+            <p className="text-xs text-brand-600">
+              No products found matching &ldquo;{adminSearchQuery}&rdquo;.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setTitle(adminSearchQuery.trim());
+                setIsModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-900 text-white text-xs font-bold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 text-gold-400" /> Add &ldquo;{adminSearchQuery.trim()}&rdquo;
+            </button>
+          </div>
+        ) : (
+          filteredProductList.map((p) => {
           const totalStock = p.variants?.reduce((sum: number, v: any) => sum + v.stockQuantity, 0) || 0;
           return (
             <div
@@ -1479,7 +1564,8 @@ export default function AdminProductsClientView({
               </div>
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
       {/* Desktop Catalog Table */}
@@ -1515,7 +1601,26 @@ export default function AdminProductsClientView({
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-100">
-              {productList.map((p) => {
+              {filteredProductList.length === 0 ? (
+                <tr>
+                  <td colSpan={11} className="p-10 text-center">
+                    <p className="text-xs text-brand-600 mb-3">
+                      No products found matching &ldquo;{adminSearchQuery}&rdquo;.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTitle(adminSearchQuery.trim());
+                        setIsModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-900 text-white text-xs font-bold cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5 text-gold-400" /> Add &ldquo;{adminSearchQuery.trim()}&rdquo; as New Product
+                    </button>
+                  </td>
+                </tr>
+              ) : (
+                filteredProductList.map((p) => {
                 const totalStock = p.variants?.reduce((sum: number, v: any) => sum + v.stockQuantity, 0) || 0;
                 return (
                   <tr key={p.id} className="hover:bg-sand-50/60 transition-colors">
@@ -1642,7 +1747,8 @@ export default function AdminProductsClientView({
                     </td>
                   </tr>
                 );
-              })}
+              })
+              )}
             </tbody>
           </table>
         </div>
