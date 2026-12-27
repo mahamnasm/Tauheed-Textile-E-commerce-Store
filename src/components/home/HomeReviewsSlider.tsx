@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { Star, ChevronLeft, ChevronRight, CheckCircle, ShieldCheck, Maximize2, X } from "lucide-react";
+import SectionHeading from "@/components/home/SectionHeading";
 
 export interface ReviewItem {
   id: string;
@@ -82,22 +83,14 @@ export default function HomeReviewsSlider({
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 select-none">
       {/* Header with Title and Left/Right Nav Arrows */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#7A6652] mb-1.5 flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#7A6652]" />
-            <span>100% Verified Customer Feedback</span>
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171717]">
-            {title}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#6B6259] mt-1 max-w-2xl">
-            {subtitle}
-          </p>
-        </div>
+      <div className="mb-8">
+        <SectionHeading
+          title={title || "Customer Voices & Reviews"}
+          subtitle={subtitle}
+        />
 
         {/* Carousel Navigation Arrows */}
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+        <div className="flex items-center justify-end gap-2 mt-4">
           <button
             type="button"
             onClick={() => scroll("left")}

@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from "lucide-react";
+import SectionHeading from "@/components/home/SectionHeading";
 
 interface CategoryItem {
   id: string;
@@ -137,21 +138,12 @@ export default function HomeCategoriesSection({
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 select-none">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#7A6652] block mb-2">
-            Explore Collections
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#171717]">
-            {title || "Curated Designer Collections"}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#6B6259] mt-1 max-w-xl">
-            {subtitle || "Swipe left to right to explore our unstitched lawn, chiffons, silks, and bridal couture."}
-          </p>
-        </div>
-
-        {/* Action Controls & Navigation Arrows */}
-        <div className="flex items-center gap-3">
+      <div className="mb-8">
+        <SectionHeading
+          title={title || "Explore Collections"}
+          subtitle={subtitle || "Discover our unstitched lawn, chiffons, silks, and bridal couture."}
+        />
+        <div className="flex items-center justify-end gap-3 mt-4">
           <Link
             href="/shop"
             className="text-xs uppercase tracking-wider font-bold text-[#171717] hover:text-[#7A6652] transition-colors underline mr-2"

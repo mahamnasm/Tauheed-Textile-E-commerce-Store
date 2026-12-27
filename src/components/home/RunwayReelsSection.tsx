@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Film, Play, Pause, Volume2, VolumeX, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { parseVideoUrl } from "@/lib/videoUtils";
+import SectionHeading from "@/components/home/SectionHeading";
 
 export interface RunwayVideoItem {
   id: string;
@@ -214,20 +215,14 @@ export default function RunwayReelsSection({ videos, title }: RunwayReelsSection
     <section className="bg-[#171717] py-16 sm:py-20 select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#C4A882] flex items-center justify-center sm:justify-start gap-2 mb-2">
-              <Film className="w-4 h-4 text-[#C4A882]" /> Runway Watch & Buy
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-white tracking-tight">
-              {title || "Watch. Fall in Love. Shop."}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#D4CFC9] mt-1">
-              Tap any video to play or pause. Auto-runs muted on scroll — tap speaker to unmute.
-            </p>
-          </div>
+        <div className="mb-8">
+          <SectionHeading
+            dark
+            title={title || "Runway Watch & Buy"}
+            subtitle="Watch. Fall in Love. Shop."
+          />
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-end gap-3 mt-4">
             <div className="hidden sm:flex items-center gap-2 text-xs text-[#A89F91] mr-2">
               <Sparkles className="w-3.5 h-3.5 text-[#C4A882]" />
               <span>Scroll left-to-right</span>

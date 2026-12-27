@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import ProductCard from "@/components/shop/ProductCard";
 import QuickViewModal from "@/components/shop/QuickViewModal";
+import SectionHeading from "@/components/home/SectionHeading";
 
 interface HomeClientSectionProps {
   featuredProducts: any[];
@@ -33,14 +34,12 @@ export default function HomeClientSection({
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Tab Selectors */}
-      <div className="flex flex-col sm:flex-row items-center justify-between border-b border-[#E7E1D8] pb-4 mb-8 gap-4">
-        <div>
-          <span className="text-xs font-semibold tracking-widest uppercase text-[#7A6652]">Our Collection</span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#171717] mt-0.5">
-            Signature Ensembles
-          </h2>
-        </div>
+      {/* Section Header & Tab Selectors */}
+      <div className="flex flex-col items-center mb-8 gap-5">
+        <SectionHeading
+          title={activeTab === "new" ? "New Arrivals" : activeTab === "bestseller" ? "Bestsellers" : "Signature Ensembles"}
+          subtitle="Discover what's new"
+        />
 
         <div className="flex items-center gap-1 p-1 bg-[#F0EBE3] rounded-full border border-[#E7E1D8]">
           <button
