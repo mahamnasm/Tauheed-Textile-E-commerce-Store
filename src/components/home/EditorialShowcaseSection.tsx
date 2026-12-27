@@ -23,7 +23,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
 
   const cards: EditorialBannerCard[] = [
     {
-      image: settings.editorial1Image || "/assets/banners/editorial-sale.jpg",
+      image: settings.editorial1Image || "/assets/banners/editorial-sale-v2.jpg",
       kicker: settings.editorial1Kicker || "TAUHEED TEXTILE",
       title: settings.editorial1Title || "SALE UP TO 50% OFF",
       tag: settings.editorial1Tag || "LIMITED TIME OFFER",
@@ -32,7 +32,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
       link: settings.editorial1Link || "/shop?category=sale",
     },
     {
-      image: settings.editorial2Image || "/assets/banners/editorial-delivery.jpg",
+      image: settings.editorial2Image || "https://res.cloudinary.com/nidk4xo1/image/upload/v1796566931/tauheed-textile/products/gohhhhwcwmzbb2h5wvsn.jpg",
       kicker: settings.editorial2Kicker || "TAUHEED TEXTILE",
       title: settings.editorial2Title || "FORMAL COLLECTION",
       tag: settings.editorial2Tag || "NEW ARTICLES",
@@ -41,7 +41,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
       link: settings.editorial2Link || "/shop?category=chiffon-formal",
     },
     {
-      image: settings.editorial3Image || "/assets/banners/editorial-lastchance.jpg",
+      image: settings.editorial3Image || "https://res.cloudinary.com/nidk4xo1/image/upload/v1796557342/tauheed-textile/products/hb46uxklzgeosta8g4k2.jpg",
       kicker: settings.editorial3Kicker || "TAUHEED TEXTILE",
       title: settings.editorial3Title || "VELVET COLLECTION",
       tag: settings.editorial3Tag || "NEW ARTICLES",
@@ -82,10 +82,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
             <h3 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight mt-2 leading-tight">
               {featuredBanner.title}
             </h3>
-            <span className="text-xs sm:text-sm uppercase tracking-[0.22em] text-[#E5C896] font-medium mt-2">
-              {featuredBanner.tag}
-            </span>
-            <p className="text-xs sm:text-sm text-white/85 mt-2 max-w-md">
+            <p className="text-xs sm:text-sm text-white/90 mt-2 max-w-md">
               {featuredBanner.subtitle}
             </p>
             <div className="mt-5">
@@ -120,10 +117,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
                 <h3 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight mt-1">
                   {card.title}
                 </h3>
-                <span className="text-[11px] uppercase tracking-[0.22em] text-[#E5C896] font-medium mt-1">
-                  {card.tag}
-                </span>
-                <p className="text-xs text-white/85 mt-1.5 line-clamp-2 max-w-sm">
+                <p className="text-xs sm:text-sm text-white/90 mt-1.5 line-clamp-2 max-w-sm">
                   {card.subtitle}
                 </p>
                 <div className="mt-4">

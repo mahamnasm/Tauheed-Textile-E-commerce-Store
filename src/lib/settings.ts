@@ -277,7 +277,7 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   editorialShowcaseTitle: "Seasonal Collections",
   editorialShowcaseSubtitle: "Handpicked formal, velvet & festive styles",
 
-  editorial1Image: "/assets/banners/editorial-sale.jpg",
+  editorial1Image: "/assets/banners/editorial-sale-v2.jpg",
   editorial1Kicker: "LIMITED OFFER",
   editorial1Title: "New Year Sale 2027",
   editorial1Tag: "UP TO 30% OFF",
@@ -285,7 +285,7 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   editorial1BtnText: "Shop the Sale",
   editorial1Link: "/shop?category=sale",
 
-  editorial2Image: "/assets/banners/editorial-delivery.jpg",
+  editorial2Image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796566931/tauheed-textile/products/gohhhhwcwmzbb2h5wvsn.jpg",
   editorial2Kicker: "NATIONWIDE SHIPPING",
   editorial2Title: "Free Delivery",
   editorial2Tag: "OVER RS. 10,000",
@@ -293,7 +293,7 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   editorial2BtnText: "Shop Now",
   editorial2Link: "/shop",
 
-  editorial3Image: "/assets/banners/editorial-lastchance.jpg",
+  editorial3Image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796557342/tauheed-textile/products/hb46uxklzgeosta8g4k2.jpg",
   editorial3Kicker: "FINAL DAYS",
   editorial3Title: "Last Chance",
   editorial3Tag: "ENDS 31 JANUARY 2027",
