@@ -4,6 +4,7 @@ import path from "path";
 import crypto from "crypto";
 import { getClientIp, checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { hasValidMagicBytes } from "@/lib/fileMagic";
+import { uploadMediaToCdn } from "@/lib/cdnService";
 
 export const dynamic = "force-dynamic";
 
@@ -64,25 +65,35 @@ export async function POST(req: NextRequest) {
       );
     }
     const mime = file.type || "image/jpeg";
-    const dataUrl = `data:${mime};base64,${buffer.toString("base64")}`;
+    const filename = `receipt_${Date.now()}_${crypto.randomUUID()}${ext}`;
 
-    // Guarantee persistence on serverless Vercel: use dataUrl in production, local file in dev
-    let fileUrl = dataUrl;
-    let filename = `receipt_${Date.now()}_${crypto.randomUUID()}${ext}`;
-
+    // Prefer external CDN storage to prevent multi-MB base64 blobs from bloating PostgreSQL.
+    let fileUrl = `data:${mime};base64,${buffer.toString("base64")}`;
     try {
-      const uploadDir = path.join(process.cwd(), "public", "uploads", "receipts");
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
+      const cdnResult = await uploadMediaToCdn(buffer, {
+        filename,
+        mimeType: mime,
+        folder: "tauheed-textile/receipts",
+      });
+      if (cdnResult.url) {
+        fileUrl = cdnResult.url;
       }
-      const filePath = path.join(uploadDir, filename);
-      fs.writeFileSync(filePath, buffer);
-      if (process.env.NODE_ENV !== "production") {
+    } catch (cdnErr) {
+      console.warn("Receipt CDN upload skipped, using fallback:", cdnErr);
+    }
+
+    if (process.env.NODE_ENV !== "production" && fileUrl.startsWith("data:")) {
+      try {
+        const uploadDir = path.join(process.cwd(), "public", "uploads", "receipts");
+        if (!fs.existsSync(uploadDir)) {
+          fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        const filePath = path.join(uploadDir, filename);
+        fs.writeFileSync(filePath, buffer);
         fileUrl = `/uploads/receipts/${filename}`;
+      } catch {
+        // Ephemeral or read-only container: persistent dataUrl ensures receipt is never lost
       }
-    } catch (fsErr) {
-      // Ephemeral or read-only container: persistent dataUrl ensures receipt is never lost
-      fileUrl = dataUrl;
     }
 
     return NextResponse.json({

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/layout/Header";
@@ -9,11 +8,15 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import AbandonedCartRetention from "@/components/cart/AbandonedCartRetention";
 import AIStylistModal from "@/components/ai/AIStylistModal";
 import CookieConsent from "@/components/common/CookieConsent";
+import ConsentGatedAnalytics from "@/components/common/ConsentGatedAnalytics";
 import OneSignalInit from "@/components/common/OneSignalInit";
 import { Toaster } from "react-hot-toast";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tauheedtextile.com";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_BASE_URL ||
+  "https://tauheedtextile.pk";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -124,58 +127,16 @@ export default async function RootLayout({
           <CookieConsent />
         </CartProvider>
 
-        {/* Analytics Hook (Google Analytics 4) */}
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-                  page_path: window.location.pathname,
-                });
-              `}
-            </Script>
-          </>
-        )}
+        {/* Consent-gated Analytics & Live Chat (GA4, Clarity, Tawk.to) */}
+        <ConsentGatedAnalytics
+          gaId={process.env.NEXT_PUBLIC_GA_ID}
+          clarityId={process.env.NEXT_PUBLIC_CLARITY_ID}
+          tawkPropertyId={process.env.NEXT_PUBLIC_TAWKTO_PROPERTY_ID}
+          tawkWidgetId={process.env.NEXT_PUBLIC_TAWKTO_WIDGET_ID}
+        />
 
         {/* Vercel Speed Insights */}
         <SpeedInsights />
-
-        {/* Microsoft Clarity */}
-        {process.env.NEXT_PUBLIC_CLARITY_ID && (
-          <Script id="ms-clarity" strategy="afterInteractive">
-            {`
-              (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-              })(window, document, "clarity", "script", "${process.env.NEXT_PUBLIC_CLARITY_ID}");
-            `}
-          </Script>
-        )}
-
-        {/* Tawk.to Live Chat */}
-        {process.env.NEXT_PUBLIC_TAWKTO_PROPERTY_ID && process.env.NEXT_PUBLIC_TAWKTO_WIDGET_ID && (
-          <Script id="tawkto-chat" strategy="afterInteractive">
-            {`
-              var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-              (function(){
-                var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-                s1.async=true;
-                s1.src='https://embed.tawk.to/${process.env.NEXT_PUBLIC_TAWKTO_PROPERTY_ID}/${process.env.NEXT_PUBLIC_TAWKTO_WIDGET_ID}';
-                s1.charset='UTF-8';
-                s1.setAttribute('crossorigin','*');
-                s0.parentNode.insertBefore(s1,s0);
-              })();
-            `}
-          </Script>
-        )}
       </body>
     </html>
   );

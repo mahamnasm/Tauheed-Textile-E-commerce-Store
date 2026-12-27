@@ -27,10 +27,18 @@ import {
   CheckSquare, 
   Square,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Percent,
+  RotateCcw
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { generateProductSeoAeo } from "@/lib/seoAeo";
+import {
+  DISCOUNT_PRESETS,
+  calculateDiscountedPrice,
+  calculateDiscountPercent,
+  getDiscountSummary,
+} from "@/lib/discount";
 import toast from "react-hot-toast";
 import { parseVideoUrl } from "@/lib/videoUtils";
 
@@ -98,6 +106,7 @@ export default function AdminProductsClientView({
   const [weight, setWeight] = useState("1.0");
   const [basePrice, setBasePrice] = useState("");
   const [comparePrice, setComparePrice] = useState("");
+  const [discountPercent, setDiscountPercent] = useState("");
   const [costPrice, setCostPrice] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id || "");
   const [subcategoryId, setSubcategoryId] = useState("");
@@ -175,6 +184,7 @@ export default function AdminProductsClientView({
   const [editWeight, setEditWeight] = useState("1.0");
   const [editBasePrice, setEditBasePrice] = useState("");
   const [editComparePrice, setEditComparePrice] = useState("");
+  const [editDiscountPercent, setEditDiscountPercent] = useState("");
   const [editSalePrice, setEditSalePrice] = useState("");
   const [editCostPrice, setEditCostPrice] = useState("");
   const [editCategoryId, setEditCategoryId] = useState("");
@@ -209,6 +219,241 @@ export default function AdminProductsClientView({
 
   // Variants state for edit
   const [editVariants, setEditVariants] = useState<any[]>([]);
+
+  // -------------------------------------------------------------
+  // 2B. UNIVERSAL DISCOUNT STUDIO STATE
+  // -------------------------------------------------------------
+  const [isUniversalDiscountOpen, setIsUniversalDiscountOpen] = useState(false);
+  const [universalDiscountPct, setUniversalDiscountPct] = useState("20");
+  const [universalScope, setUniversalScope] = useState<"ALL" | "CATEGORY" | "COLLECTION" | "SELECTED">("ALL");
+  const [universalCategoryId, setUniversalCategoryId] = useState(categories[0]?.id || "");
+  const [universalCollectionId, setUniversalCollectionId] = useState(collections[0]?.id || "");
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [isApplyingUniversalDiscount, setIsApplyingUniversalDiscount] = useState(false);
+  const [universalAutoApplyNew, setUniversalAutoApplyNew] = useState(false);
+
+  React.useEffect(() => {
+    try {
+      const savedPct = localStorage.getItem("tt_universal_discount_pct");
+      const savedAuto = localStorage.getItem("tt_universal_discount_auto");
+      if (savedPct) setUniversalDiscountPct(savedPct);
+      if (savedAuto === "true") setUniversalAutoApplyNew(true);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleToggleUniversalAutoNew = (checked: boolean) => {
+    setUniversalAutoApplyNew(checked);
+    try {
+      localStorage.setItem("tt_universal_discount_auto", String(checked));
+      localStorage.setItem("tt_universal_discount_pct", universalDiscountPct || "0");
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleUniversalPctInput = (val: string) => {
+    setUniversalDiscountPct(val);
+    try {
+      localStorage.setItem("tt_universal_discount_pct", val);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleToggleSelectProduct = (id: string) => {
+    setSelectedProductIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleSelectAll = () => {
+    if (selectedProductIds.length === productList.length) {
+      setSelectedProductIds([]);
+    } else {
+      setSelectedProductIds(productList.map((p) => p.id));
+    }
+  };
+
+  const handleApplyUniversalDiscount = async (action: "APPLY" | "REMOVE") => {
+    const pct = parseFloat(universalDiscountPct);
+    if (action === "APPLY" && (!Number.isFinite(pct) || pct <= 0 || pct >= 100)) {
+      toast.error("Please enter a valid discount percentage between 1 and 99.");
+      return;
+    }
+    if (universalScope === "SELECTED" && selectedProductIds.length === 0) {
+      toast.error("Please select at least one product using the checkboxes.");
+      return;
+    }
+
+    setIsApplyingUniversalDiscount(true);
+    try {
+      const res = await fetch("/api/admin/products/discount", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          discountPercent: action === "APPLY" ? pct : undefined,
+          scope: universalScope,
+          categoryId: universalScope === "CATEGORY" ? universalCategoryId : undefined,
+          collectionId: universalScope === "COLLECTION" ? universalCollectionId : undefined,
+          productIds: universalScope === "SELECTED" ? selectedProductIds : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to update discounts");
+      }
+
+      if (Array.isArray(data.updatedProducts) && data.updatedProducts.length > 0) {
+        const updateMap = new Map<string, any>(
+          data.updatedProducts.map((u: any) => [u.id, u])
+        );
+        setProductList((prev) =>
+          prev.map((p) => {
+            const u = updateMap.get(p.id);
+            return u
+              ? {
+                  ...p,
+                  basePrice: u.basePrice,
+                  comparePrice: u.comparePrice,
+                  salePrice: u.salePrice,
+                  isSale: u.isSale,
+                }
+              : p;
+          })
+        );
+      }
+
+      toast.success(data.message || "Discounts updated!");
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to apply universal discount");
+    } finally {
+      setIsApplyingUniversalDiscount(false);
+    }
+  };
+
+  // Per-product discount auto-calculator (Add Modal)
+  const handleAddDiscountPercentChange = (pctStr: string) => {
+    setDiscountPercent(pctStr);
+    const pct = parseFloat(pctStr);
+    const cmp = parseFloat(comparePrice);
+    const base = parseFloat(basePrice);
+
+    if (!pctStr.trim() || !Number.isFinite(pct) || pct <= 0) {
+      if (Number.isFinite(cmp) && cmp > 0) {
+        setBasePrice(String(Math.round(cmp)));
+        setComparePrice("");
+      }
+      setIsSale(false);
+      return;
+    }
+
+    const clamped = Math.min(99, Math.max(0, pct));
+    if (Number.isFinite(cmp) && cmp > 0) {
+      setBasePrice(String(calculateDiscountedPrice(cmp, clamped)));
+      setIsSale(true);
+    } else if (Number.isFinite(base) && base > 0) {
+      setComparePrice(String(Math.round(base)));
+      setBasePrice(String(calculateDiscountedPrice(base, clamped)));
+      setIsSale(true);
+    } else {
+      setIsSale(true);
+    }
+  };
+
+  const handleAddComparePriceChange = (val: string) => {
+    setComparePrice(val);
+    const cmp = parseFloat(val);
+    const pct = parseFloat(discountPercent);
+    const base = parseFloat(basePrice);
+
+    if (Number.isFinite(cmp) && cmp > 0) {
+      if (Number.isFinite(pct) && pct > 0 && pct < 100) {
+        setBasePrice(String(calculateDiscountedPrice(cmp, pct)));
+        setIsSale(true);
+      } else if (Number.isFinite(base) && base > 0 && cmp > base) {
+        setDiscountPercent(String(calculateDiscountPercent(cmp, base)));
+        setIsSale(true);
+      }
+    }
+  };
+
+  const handleAddBasePriceChange = (val: string) => {
+    setBasePrice(val);
+    const base = parseFloat(val);
+    const cmp = parseFloat(comparePrice);
+    if (Number.isFinite(cmp) && cmp > 0 && Number.isFinite(base) && base > 0 && cmp > base) {
+      setDiscountPercent(String(calculateDiscountPercent(cmp, base)));
+      setIsSale(true);
+    } else if (Number.isFinite(cmp) && Number.isFinite(base) && base >= cmp) {
+      setDiscountPercent("");
+    }
+  };
+
+  // Per-product discount auto-calculator (Edit Modal)
+  const handleEditDiscountPercentChange = (pctStr: string) => {
+    setEditDiscountPercent(pctStr);
+    const pct = parseFloat(pctStr);
+    const cmp = parseFloat(editComparePrice);
+    const base = parseFloat(editBasePrice);
+
+    if (!pctStr.trim() || !Number.isFinite(pct) || pct <= 0) {
+      if (Number.isFinite(cmp) && cmp > 0) {
+        setEditBasePrice(String(Math.round(cmp)));
+        setEditComparePrice("");
+        setEditSalePrice("");
+      }
+      setEditIsSale(false);
+      return;
+    }
+
+    const clamped = Math.min(99, Math.max(0, pct));
+    if (Number.isFinite(cmp) && cmp > 0) {
+      setEditBasePrice(String(calculateDiscountedPrice(cmp, clamped)));
+      setEditSalePrice("");
+      setEditIsSale(true);
+    } else if (Number.isFinite(base) && base > 0) {
+      setEditComparePrice(String(Math.round(base)));
+      setEditBasePrice(String(calculateDiscountedPrice(base, clamped)));
+      setEditSalePrice("");
+      setEditIsSale(true);
+    } else {
+      setEditIsSale(true);
+    }
+  };
+
+  const handleEditComparePriceChange = (val: string) => {
+    setEditComparePrice(val);
+    const cmp = parseFloat(val);
+    const pct = parseFloat(editDiscountPercent);
+    const base = parseFloat(editBasePrice);
+
+    if (Number.isFinite(cmp) && cmp > 0) {
+      if (Number.isFinite(pct) && pct > 0 && pct < 100) {
+        setEditBasePrice(String(calculateDiscountedPrice(cmp, pct)));
+        setEditSalePrice("");
+        setEditIsSale(true);
+      } else if (Number.isFinite(base) && base > 0 && cmp > base) {
+        setEditDiscountPercent(String(calculateDiscountPercent(cmp, base)));
+        setEditIsSale(true);
+      }
+    }
+  };
+
+  const handleEditBasePriceChange = (val: string) => {
+    setEditBasePrice(val);
+    const base = parseFloat(val);
+    const cmp = parseFloat(editComparePrice);
+    if (Number.isFinite(cmp) && cmp > 0 && Number.isFinite(base) && base > 0 && cmp > base) {
+      setEditDiscountPercent(String(calculateDiscountPercent(cmp, base)));
+      setEditIsSale(true);
+    } else if (Number.isFinite(cmp) && Number.isFinite(base) && base >= cmp) {
+      setEditDiscountPercent("");
+    }
+  };
 
   // -------------------------------------------------------------
   // 3. COLLECTION MANAGEMENT MODAL STATE
@@ -422,6 +667,7 @@ export default function AdminProductsClientView({
       setVideoUrl("");
       setBasePrice("");
       setComparePrice("");
+      setDiscountPercent("");
       setCostPrice("");
       setDescription("");
       setPackageIncludes("");
@@ -464,8 +710,16 @@ export default function AdminProductsClientView({
     setEditWorkType(p.workType || "");
     setEditPieceCount(String(p.pieceCount || 3));
     setEditWeight(String(p.weight || 1.0));
-    setEditBasePrice(p.basePrice && p.basePrice > 0 ? String(p.basePrice) : "");
-    setEditComparePrice(p.comparePrice ? String(p.comparePrice) : "");
+    const initialBase = p.basePrice && p.basePrice > 0 ? p.basePrice : 0;
+    const initialCompare = p.comparePrice && p.comparePrice > 0 ? p.comparePrice : 0;
+    const initialEffective = p.salePrice && p.salePrice > 0 ? p.salePrice : initialBase;
+    setEditBasePrice(initialBase > 0 ? String(initialBase) : "");
+    setEditComparePrice(initialCompare > 0 ? String(initialCompare) : "");
+    setEditDiscountPercent(
+      initialCompare > initialEffective && initialEffective > 0
+        ? String(calculateDiscountPercent(initialCompare, initialEffective))
+        : ""
+    );
     setEditSalePrice(p.salePrice ? String(p.salePrice) : "");
     setEditCostPrice(p.costPrice ? String(p.costPrice) : "");
     setEditCategoryId(p.categoryId || "");
@@ -893,11 +1147,32 @@ export default function AdminProductsClientView({
               setVideoUrl("");
               setSeoManuallyEdited(false);
               if (!sku.trim()) setSku(generateArticleSku(categoryId, title));
+              if (universalAutoApplyNew && parseFloat(universalDiscountPct) > 0) {
+                setDiscountPercent(universalDiscountPct);
+                setIsSale(true);
+              }
               setIsModalOpen(true);
             }}
             className="flex-1 sm:flex-none justify-center px-4 sm:px-5 py-2.5 bg-brand-900 hover:bg-brand-950 text-sand-50 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4 text-gold-400" /> Add New Product
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsUniversalDiscountOpen((prev) => !prev)}
+            className={`flex-1 sm:flex-none justify-center px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all cursor-pointer border ${
+              isUniversalDiscountOpen
+                ? "bg-rose-600 text-white border-rose-700"
+                : "bg-white hover:bg-rose-50 border-rose-200 text-rose-700"
+            }`}
+          >
+            <Percent className="w-3.5 h-3.5" /> Universal Discount
+            {universalAutoApplyNew && parseFloat(universalDiscountPct) > 0 && (
+              <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-mono">
+                {universalDiscountPct}%
+              </span>
+            )}
           </button>
 
           <button
@@ -916,6 +1191,165 @@ export default function AdminProductsClientView({
         </div>
       </div>
 
+      {/* Universal Discount Studio Panel */}
+      {isUniversalDiscountOpen && (
+        <div className="bg-white rounded-2xl border border-rose-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sand-100 pb-3">
+            <div>
+              <h2 className="font-serif font-bold text-base text-brand-950 flex items-center gap-2">
+                <Percent className="w-4 h-4 text-rose-600" /> Universal Percentage Discount Studio
+              </h2>
+              <p className="text-xs text-brand-600 mt-0.5">
+                Automatically calculate &amp; apply % off across your catalog or set a default % off for every new product you add.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsUniversalDiscountOpen(false)}
+              className="self-end sm:self-auto text-xs font-semibold text-brand-500 hover:text-brand-900 cursor-pointer flex items-center gap-1"
+            >
+              <X className="w-4 h-4" /> Close
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            {/* 1. Discount % & Presets */}
+            <div className="space-y-2.5">
+              <label className="block text-xs font-bold text-brand-900">
+                Discount Percentage (% Off)
+              </label>
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    placeholder="e.g. 20"
+                    value={universalDiscountPct}
+                    onChange={(e) => handleUniversalPctInput(e.target.value)}
+                    className="w-full p-2.5 pr-8 border border-sand-300 rounded-xl bg-sand-50 font-bold font-mono text-sm text-brand-950"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-brand-500">%</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {DISCOUNT_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => handleUniversalPctInput(String(preset))}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border ${
+                      Number(universalDiscountPct) === preset
+                        ? "bg-rose-600 text-white border-rose-700"
+                        : "bg-sand-50 hover:bg-sand-100 text-brand-800 border-sand-200"
+                    }`}
+                  >
+                    {preset}% Off
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. Target Scope */}
+            <div className="space-y-2.5">
+              <label className="block text-xs font-bold text-brand-900">
+                Apply To
+              </label>
+              <select
+                value={universalScope}
+                onChange={(e) => setUniversalScope(e.target.value as any)}
+                className="w-full p-2.5 border border-sand-300 rounded-xl bg-sand-50 text-xs font-semibold text-brand-950"
+              >
+                <option value="ALL">All Products ({productList.length})</option>
+                <option value="SELECTED">Selected Products ({selectedProductIds.length} checked)</option>
+                <option value="CATEGORY">Specific Category</option>
+                <option value="COLLECTION">Specific Collection</option>
+              </select>
+
+              {universalScope === "CATEGORY" && (
+                <select
+                  value={universalCategoryId}
+                  onChange={(e) => setUniversalCategoryId(e.target.value)}
+                  className="w-full p-2.5 border border-sand-300 rounded-xl bg-sand-50 text-xs text-brand-900"
+                >
+                  {categoryList.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              )}
+
+              {universalScope === "COLLECTION" && (
+                <select
+                  value={universalCollectionId}
+                  onChange={(e) => setUniversalCollectionId(e.target.value)}
+                  className="w-full p-2.5 border border-sand-300 rounded-xl bg-sand-50 text-xs text-brand-900"
+                >
+                  {collectionsList.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              )}
+
+              {universalScope === "SELECTED" && (
+                <p className="text-[11px] text-brand-600">
+                  Use the checkboxes on products below ({selectedProductIds.length} selected).
+                </p>
+              )}
+
+              <div className="text-[11px] text-brand-600 bg-sand-50 border border-sand-200 rounded-lg px-2.5 py-1.5">
+                Example: Rs. 10,000 &rarr;{" "}
+                <span className="font-bold text-brand-950">
+                  Rs. {calculateDiscountedPrice(10000, parseFloat(universalDiscountPct) || 0).toLocaleString()}
+                </span>
+                {parseFloat(universalDiscountPct) > 0 && (
+                  <span className="text-rose-700 font-semibold"> ({universalDiscountPct}% OFF)</span>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Actions + Universal New-Product Default */}
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row lg:flex-col gap-2">
+                <button
+                  type="button"
+                  disabled={isApplyingUniversalDiscount}
+                  onClick={() => handleApplyUniversalDiscount("APPLY")}
+                  className="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Percent className="w-3.5 h-3.5" />
+                  {isApplyingUniversalDiscount
+                    ? "Calculating & Updating..."
+                    : `Apply ${universalDiscountPct || 0}% Off Now`}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isApplyingUniversalDiscount}
+                  onClick={() => handleApplyUniversalDiscount("REMOVE")}
+                  className="w-full py-2 px-4 bg-white hover:bg-sand-50 border border-sand-300 text-brand-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Remove Discounts &amp; Restore Prices
+                </button>
+              </div>
+
+              <label className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={universalAutoApplyNew}
+                  onChange={(e) => handleToggleUniversalAutoNew(e.target.checked)}
+                  className="mt-0.5 rounded border-amber-400 text-rose-600"
+                />
+                <span className="text-[11px] text-brand-900 leading-snug">
+                  <strong className="font-bold">Auto-apply to New Products:</strong> Pre-fill{" "}
+                  <span className="font-mono font-bold text-rose-700">{universalDiscountPct || 0}% Off</span>{" "}
+                  every time I open &ldquo;Add New Product&rdquo;.
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Catalog Mobile Cards + Desktop Table */}
       <div className="space-y-3 md:hidden">
         {productList.map((p) => {
@@ -926,6 +1360,18 @@ export default function AdminProductsClientView({
               className="bg-white rounded-2xl border border-sand-200 p-3.5 shadow-sm space-y-3"
             >
               <div className="flex items-start gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleToggleSelectProduct(p.id)}
+                  className="mt-1 text-brand-600 hover:text-brand-950 cursor-pointer shrink-0"
+                  aria-label={`Select ${p.title}`}
+                >
+                  {selectedProductIds.includes(p.id) ? (
+                    <CheckSquare className="w-4 h-4 text-rose-600" />
+                  ) : (
+                    <Square className="w-4 h-4 text-sand-400" />
+                  )}
+                </button>
                 <div className="relative w-16 h-20 rounded-xl bg-sand-100 overflow-hidden shrink-0 border border-sand-200">
                   <Image
                     src={p.images?.[0]?.url || "/assets/reel-2.jpg"}
@@ -971,9 +1417,21 @@ export default function AdminProductsClientView({
               <div className="flex items-center justify-between pt-2 border-t border-sand-100 text-xs">
                 <div>
                   {p.basePrice && p.basePrice > 0 ? (
-                    <span className="font-serif font-bold text-base text-brand-950">
-                      Rs. {p.basePrice.toLocaleString()}
-                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-serif font-bold text-base text-brand-950">
+                        Rs. {p.basePrice.toLocaleString()}
+                      </span>
+                      {p.comparePrice && p.comparePrice > p.basePrice && (
+                        <>
+                          <span className="text-[11px] text-brand-400 line-through">
+                            Rs. {p.comparePrice.toLocaleString()}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">
+                            -{calculateDiscountPercent(p.comparePrice, p.basePrice)}%
+                          </span>
+                        </>
+                      )}
+                    </div>
                   ) : (
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
                       Price Not Set
@@ -1030,6 +1488,20 @@ export default function AdminProductsClientView({
           <table className="w-full text-xs text-left">
             <thead className="bg-sand-50 text-brand-800 uppercase">
               <tr>
+                <th className="p-3 w-8">
+                  <button
+                    type="button"
+                    onClick={handleToggleSelectAll}
+                    className="text-brand-700 hover:text-brand-950 cursor-pointer flex items-center"
+                    title="Select / Deselect All"
+                  >
+                    {productList.length > 0 && selectedProductIds.length === productList.length ? (
+                      <CheckSquare className="w-4 h-4 text-rose-600" />
+                    ) : (
+                      <Square className="w-4 h-4 text-sand-400" />
+                    )}
+                  </button>
+                </th>
                 <th className="p-3">Product</th>
                 <th className="p-3">SKU</th>
                 <th className="p-3">Category & Collection</th>
@@ -1047,6 +1519,20 @@ export default function AdminProductsClientView({
                 const totalStock = p.variants?.reduce((sum: number, v: any) => sum + v.stockQuantity, 0) || 0;
                 return (
                   <tr key={p.id} className="hover:bg-sand-50/60 transition-colors">
+                    <td className="p-3">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSelectProduct(p.id)}
+                        className="text-brand-600 hover:text-brand-950 cursor-pointer flex items-center"
+                        aria-label={`Select ${p.title}`}
+                      >
+                        {selectedProductIds.includes(p.id) ? (
+                          <CheckSquare className="w-4 h-4 text-rose-600" />
+                        ) : (
+                          <Square className="w-4 h-4 text-sand-400" />
+                        )}
+                      </button>
+                    </td>
                     <td className="p-3">
                       <div className="flex items-center gap-3">
                         <div className="relative w-10 h-12 rounded bg-sand-100 overflow-hidden shrink-0">
@@ -1096,8 +1582,13 @@ export default function AdminProductsClientView({
                         )}
                       </div>
                       {p.comparePrice && p.comparePrice > p.basePrice && (
-                        <div className="text-[10px] text-brand-400 line-through">
-                          Rs. {p.comparePrice?.toLocaleString()}
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className="text-[10px] text-brand-400 line-through">
+                            Rs. {p.comparePrice?.toLocaleString()}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold">
+                            -{calculateDiscountPercent(p.comparePrice, p.basePrice)}%
+                          </span>
                         </div>
                       )}
                     </td>
@@ -1378,27 +1869,45 @@ export default function AdminProductsClientView({
                   <ShoppingBag className="w-4 h-4 text-gold-600" /> Pricing & Costing
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
-                    <label className="block font-bold text-brand-900 mb-1">Selling Price (PKR) <span className="text-[10px] font-normal text-brand-500">(Optional)</span></label>
+                    <label className="block font-bold text-brand-900 mb-1">Selling Price (PKR) <span className="text-[10px] font-normal text-brand-500">(Auto or Manual)</span></label>
                     <input
                       type="number"
                       placeholder="Leave empty to update later"
                       value={editBasePrice}
-                      onChange={(e) => setEditBasePrice(e.target.value)}
+                      onChange={(e) => handleEditBasePriceChange(e.target.value)}
                       className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-bold text-brand-950 font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-brand-900 mb-1">Compare Price (Strike-through)</label>
+                    <label className="block font-bold text-brand-900 mb-1">Compare Price (Original)</label>
                     <input
                       type="number"
                       placeholder="e.g. 15500"
                       value={editComparePrice}
-                      onChange={(e) => setEditComparePrice(e.target.value)}
+                      onChange={(e) => handleEditComparePriceChange(e.target.value)}
                       className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-mono"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-rose-700 mb-1 flex items-center gap-1">
+                      <Percent className="w-3.5 h-3.5" /> Discount (% Off)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="0"
+                        max="99"
+                        placeholder="e.g. 20"
+                        value={editDiscountPercent}
+                        onChange={(e) => handleEditDiscountPercentChange(e.target.value)}
+                        className="w-full p-3 pr-8 border border-rose-300 rounded-xl bg-rose-50/40 font-bold font-mono text-rose-900"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-600">%</span>
+                    </div>
                   </div>
 
                   <div>
@@ -1411,6 +1920,49 @@ export default function AdminProductsClientView({
                       className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-mono"
                     />
                   </div>
+                </div>
+
+                {/* Quick % Off Presets + Live Summary */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-brand-600 mr-1">Quick % Off:</span>
+                    {DISCOUNT_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => handleEditDiscountPercentChange(String(preset))}
+                        className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border ${
+                          Number(editDiscountPercent) === preset
+                            ? "bg-rose-600 text-white border-rose-700"
+                            : "bg-sand-50 hover:bg-sand-100 text-brand-800 border-sand-200"
+                        }`}
+                      >
+                        {preset}%
+                      </button>
+                    ))}
+                    {(editDiscountPercent || editComparePrice) && (
+                      <button
+                        type="button"
+                        onClick={() => handleEditDiscountPercentChange("")}
+                        className="px-2 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-sand-100 text-brand-600 border border-sand-300 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+
+                  {(() => {
+                    const summary = getDiscountSummary(
+                      parseFloat(editComparePrice) || 0,
+                      parseFloat(editBasePrice) || 0
+                    );
+                    if (!summary.hasDiscount) return null;
+                    return (
+                      <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                        Customer pays Rs. {Number(editBasePrice).toLocaleString()} (was Rs. {Number(editComparePrice).toLocaleString()}) &bull; {summary.discountPercent}% OFF &bull; Saves Rs. {summary.savingsAmount.toLocaleString()}
+                      </span>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -2607,27 +3159,45 @@ export default function AdminProductsClientView({
                   <ShoppingBag className="w-4 h-4 text-gold-600" /> Pricing & Inventory
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
-                    <label className="block font-bold text-brand-900 mb-1">Selling Price (PKR) <span className="text-[10px] font-normal text-brand-500">(Optional)</span></label>
+                    <label className="block font-bold text-brand-900 mb-1">Selling Price (PKR) <span className="text-[10px] font-normal text-brand-500">(Auto or Manual)</span></label>
                     <input
                       type="number"
                       placeholder="Optional — update anytime later"
                       value={basePrice}
-                      onChange={(e) => setBasePrice(e.target.value)}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-bold text-brand-950"
+                      onChange={(e) => handleAddBasePriceChange(e.target.value)}
+                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-bold text-brand-950 font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-brand-900 mb-1">Compare Price (Strike-through)</label>
+                    <label className="block font-bold text-brand-900 mb-1">Compare Price (Original)</label>
                     <input
                       type="number"
                       placeholder="15500"
                       value={comparePrice}
-                      onChange={(e) => setComparePrice(e.target.value)}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50"
+                      onChange={(e) => handleAddComparePriceChange(e.target.value)}
+                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-mono"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-rose-700 mb-1 flex items-center gap-1">
+                      <Percent className="w-3.5 h-3.5" /> Discount (% Off)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="0"
+                        max="99"
+                        placeholder="e.g. 20"
+                        value={discountPercent}
+                        onChange={(e) => handleAddDiscountPercentChange(e.target.value)}
+                        className="w-full p-3 pr-8 border border-rose-300 rounded-xl bg-rose-50/40 font-bold font-mono text-rose-900"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-600">%</span>
+                    </div>
                   </div>
 
                   <div>
@@ -2640,6 +3210,49 @@ export default function AdminProductsClientView({
                       className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50"
                     />
                   </div>
+                </div>
+
+                {/* Quick % Off Presets + Live Summary */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-brand-600 mr-1">Quick % Off:</span>
+                    {DISCOUNT_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => handleAddDiscountPercentChange(String(preset))}
+                        className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border ${
+                          Number(discountPercent) === preset
+                            ? "bg-rose-600 text-white border-rose-700"
+                            : "bg-sand-50 hover:bg-sand-100 text-brand-800 border-sand-200"
+                        }`}
+                      >
+                        {preset}%
+                      </button>
+                    ))}
+                    {(discountPercent || comparePrice) && (
+                      <button
+                        type="button"
+                        onClick={() => handleAddDiscountPercentChange("")}
+                        className="px-2 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-sand-100 text-brand-600 border border-sand-300 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+
+                  {(() => {
+                    const summary = getDiscountSummary(
+                      parseFloat(comparePrice) || 0,
+                      parseFloat(basePrice) || 0
+                    );
+                    if (!summary.hasDiscount) return null;
+                    return (
+                      <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                        Customer pays Rs. {Number(basePrice).toLocaleString()} (was Rs. {Number(comparePrice).toLocaleString()}) &bull; {summary.discountPercent}% OFF &bull; Saves Rs. {summary.savingsAmount.toLocaleString()}
+                      </span>
+                    );
+                  })()}
                 </div>
               </div>
 

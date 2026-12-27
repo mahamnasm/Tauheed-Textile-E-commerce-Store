@@ -23,6 +23,7 @@ export default function CookieConsent() {
   const handleAccept = () => {
     try {
       localStorage.setItem("tauheed_cookie_consent", "accepted");
+      window.dispatchEvent(new Event("tauheed-consent-updated"));
     } catch {}
     setIsVisible(false);
   };
@@ -30,6 +31,7 @@ export default function CookieConsent() {
   const handleDecline = () => {
     try {
       localStorage.setItem("tauheed_cookie_consent", "declined");
+      window.dispatchEvent(new Event("tauheed-consent-updated"));
     } catch {}
     setIsVisible(false);
   };

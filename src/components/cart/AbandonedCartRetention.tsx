@@ -45,7 +45,7 @@ export default function AbandonedCartRetention() {
         let toggle = false;
         const messages = [
           `(${cartCount}) 🛍️ You left items in your bag!`,
-          `⚡ Flat 5% Off Reserved — Tauheed Textile`,
+          `⚡ Flat 2% Off Reserved — Tauheed Textile`,
           `🔥 Your luxury dress is selling fast!`,
         ];
         let msgIndex = 0;
@@ -248,7 +248,7 @@ export default function AbandonedCartRetention() {
                 </button>
               </div>
               <p className="text-xs text-[#7A5C00] leading-relaxed">
-                Get an instant <strong className="font-bold">Flat 5% OFF</strong> on advance payments via Bank Transfer, JazzCash, or EasyPaisa! Free delivery on orders over Rs. 10,000.
+                Get an instant <strong className="font-bold">Flat 2% OFF</strong> on advance payments via Bank Transfer, JazzCash, or EasyPaisa! Free delivery on orders over Rs. 10,000.
               </p>
             </div>
 
