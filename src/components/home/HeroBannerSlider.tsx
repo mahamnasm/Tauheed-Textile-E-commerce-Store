@@ -31,7 +31,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
   const banners: HeroBanner[] = [
     {
       id: "banner-1",
-      image: settings?.banner1Image || "/assets/banners/hero-sale-v2.jpg",
+      image: settings?.banner1Image || "/assets/banners/hero-kw-sale.jpg",
       tag: settings?.banner1Tag || "LIMITED OFFER",
       title: settings?.banner1Title || "New Year Sale 2027",
       subtitle: settings?.banner1Subtitle || "Up to 30% off",
@@ -41,32 +41,32 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
     },
     {
       id: "banner-2",
-      image: settings?.banner2Image || "/assets/banners/hero-lawn-v2.jpg",
-      tag: settings?.banner2Tag || "SEASONAL EDIT",
+      image: settings?.banner2Image || "/assets/banners/hero-kw-arrivals.jpg",
+      tag: settings?.banner2Tag || "FRESH STYLES • TIMELESS ELEGANCE",
       title: settings?.banner2Title || "New Arrivals",
       subtitle: settings?.banner2Subtitle || "Fresh unstitched lawn & chiffon",
-      btnText: settings?.banner2BtnText || "Shop New In",
+      btnText: settings?.banner2BtnText || "Shop Now",
       link: settings?.banner2Link || "/shop?isNewArrival=true",
       alignment: "left",
     },
     {
       id: "banner-3",
-      image: settings?.banner3Image || "/assets/banners/hero-chiffon-v2.jpg",
+      image: settings?.banner3Image || "/assets/banners/hero-kw-velvet.jpg",
       tag: settings?.banner3Tag || "TAUHEED TEXTILE",
-      title: settings?.banner3Title || "Women's Collection",
-      subtitle: settings?.banner3Subtitle || "Lawn, chiffon & silk",
-      btnText: settings?.banner3BtnText || "Explore Women",
-      link: settings?.banner3Link || "/shop?category=chiffon-formal",
+      title: settings?.banner3Title || "Luxury Velvet Collection",
+      subtitle: settings?.banner3Subtitle || "Hand-embellished winter velvet & shawls",
+      btnText: settings?.banner3BtnText || "Shop Now",
+      link: settings?.banner3Link || "/shop?category=winter-collection",
       alignment: "left",
     },
     {
       id: "banner-4",
-      image: settings?.banner4Image || "/assets/banners/hero-velvet-v2.jpg",
-      tag: settings?.banner4Tag || "WINTER EDIT",
-      title: settings?.banner4Title || "Winter Wear",
-      subtitle: settings?.banner4Subtitle || "Velvet & marina shawls",
-      btnText: settings?.banner4BtnText || "Shop Winter",
-      link: settings?.banner4Link || "/shop?category=winter-collection",
+      image: settings?.banner4Image || "/assets/banners/hero-chiffon-v2.jpg",
+      tag: settings?.banner4Tag || "TAUHEED TEXTILE",
+      title: settings?.banner4Title || "Women's Collection",
+      subtitle: settings?.banner4Subtitle || "Lawn, chiffon & silk",
+      btnText: settings?.banner4BtnText || "Explore Women",
+      link: settings?.banner4Link || "/shop?category=chiffon-formal",
       alignment: "left",
     },
   ];
@@ -112,7 +112,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#171717] select-none"
+      className="relative w-full overflow-hidden bg-[#FAF8F5] select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -140,33 +140,33 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
                 sizes="100vw"
               />
 
-              {/* Minimal subtle gradient on bottom-left only, preserving model's face and dress clarity */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent sm:bg-gradient-to-r sm:from-black/70 sm:via-black/15 sm:to-transparent" />
+              {/* Soft light ivory gradient on mobile bottom only; desktop left wall is already sunlit ivory */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5]/95 via-[#FAF8F5]/45 to-transparent sm:bg-gradient-to-r sm:from-[#FAF8F5]/85 sm:via-[#FAF8F5]/20 sm:to-transparent" />
 
-              {/* Clean Minimal Editorial Text Overlay (Clear of Left/Right Arrows) */}
-              <div className="absolute inset-0 flex items-end pb-14 sm:pb-16">
+              {/* Clean Minimal Editorial Text Overlay on Left Sunlit Ivory Wall */}
+              <div className="absolute inset-0 flex items-end sm:items-center pb-12 sm:pb-0">
                 <div className="max-w-7xl w-full mx-auto px-14 sm:px-20 lg:px-24">
-                  <div className="max-w-md space-y-2.5 sm:space-y-3">
+                  <div className="max-w-sm space-y-2.5 sm:space-y-3">
                     {/* Minimal Kicker */}
-                    <span className="block text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-[#E8DFD3]">
+                    <span className="block text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-[#7A6652]">
                       {banner.tag}
                     </span>
 
                     {/* Headline */}
-                    <h2 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">
+                    <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#171717] tracking-tight leading-[1.08]">
                       {banner.title}
                     </h2>
 
                     {/* Minimal Subtitle */}
-                    <p className="text-white/85 text-xs sm:text-sm font-sans max-w-sm line-clamp-2">
+                    <p className="text-[#4A433C] text-xs sm:text-sm font-sans max-w-xs line-clamp-2">
                       {banner.subtitle}
                     </p>
 
-                    {/* Minimal Flat Editorial CTA Button */}
+                    {/* Minimal Outlined Editorial CTA Button */}
                     <div className="pt-2">
                       <Link
                         href={banner.link}
-                        className="group/btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#FAF8F5] text-[#171717] hover:bg-white text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer"
+                        className="group/btn inline-flex items-center gap-2 px-6 py-2.5 border border-[#171717] text-[#171717] hover:bg-[#171717] hover:text-[#FAF8F5] text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer"
                       >
                         <span>{banner.btnText}</span>
                         <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:translate-x-1" />
@@ -179,32 +179,32 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
           );
         })}
 
-        {/* Prev / Next Arrows (Limelight style) */}
+        {/* Prev / Next Arrows */}
         <button
           onClick={goToPrev}
-          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 border border-white/20 shadow-md focus:outline-none"
+          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-[#171717] flex items-center justify-center transition-all border border-[#E7E1D8] shadow-sm focus:outline-none"
           aria-label="Previous Slide"
         >
-          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
         <button
           onClick={goToNext}
-          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 border border-white/20 shadow-md focus:outline-none"
+          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-[#171717] flex items-center justify-center transition-all border border-[#E7E1D8] shadow-sm focus:outline-none"
           aria-label="Next Slide"
         >
-          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+          <ChevronRight className="w-5 h-5" />
         </button>
 
         {/* Slide Indicators / Dots */}
-        <div className="absolute bottom-5 left-0 right-0 z-20 flex items-center justify-center gap-2.5">
+        <div className="absolute bottom-5 left-0 right-0 z-20 flex items-center justify-center gap-2">
           {banners.map((_, idx) => (
             <button
               key={idx}
               onClick={() => setCurrentIndex(idx)}
               className={`h-2 rounded-full transition-all duration-300 focus:outline-none ${
                 currentIndex === idx
-                  ? "w-8 bg-white shadow-md"
-                  : "w-2 bg-white/40 hover:bg-white/70"
+                  ? "w-6 bg-[#171717]"
+                  : "w-2 bg-[#171717]/30 hover:bg-[#171717]/60"
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />

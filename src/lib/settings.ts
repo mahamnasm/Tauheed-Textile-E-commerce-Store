@@ -242,8 +242,8 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   newsletterTitle: "Join the Tauheed Haute Circle",
   newsletterSubtitle: "Receive private previews of limited edition seasonal drops, runway access, and private boutique sales.",
 
-  // 10. Hero Banners (Direction C — Minimalist Studio Strip)
-  banner1Image: "/assets/banners/hero-sale-v2.jpg",
+  // 10. Hero Banners (Kapray Wala Inspired Editorial Campaigns)
+  banner1Image: "/assets/banners/hero-kw-sale.jpg",
   banner1Tag: "LIMITED OFFER",
   banner1SaleBadge: "",
   banner1Title: "New Year Sale 2027",
@@ -251,26 +251,26 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   banner1BtnText: "Shop the Sale",
   banner1Link: "/shop?category=sale",
 
-  banner2Image: "/assets/banners/hero-lawn-v2.jpg",
-  banner2Tag: "SEASONAL EDIT",
+  banner2Image: "/assets/banners/hero-kw-arrivals.jpg",
+  banner2Tag: "FRESH STYLES • TIMELESS ELEGANCE",
   banner2Title: "New Arrivals",
   banner2Subtitle: "Fresh unstitched lawn & chiffon",
-  banner2BtnText: "Shop New In",
+  banner2BtnText: "Shop Now",
   banner2Link: "/shop?isNewArrival=true",
 
-  banner3Image: "/assets/banners/hero-chiffon-v2.jpg",
+  banner3Image: "/assets/banners/hero-kw-velvet.jpg",
   banner3Tag: "TAUHEED TEXTILE",
-  banner3Title: "Women's Collection",
-  banner3Subtitle: "Lawn, chiffon & silk",
-  banner3BtnText: "Explore Women",
-  banner3Link: "/shop?category=chiffon-formal",
+  banner3Title: "Luxury Velvet Collection",
+  banner3Subtitle: "Hand-embellished winter velvet & shawls",
+  banner3BtnText: "Shop Now",
+  banner3Link: "/shop?category=winter-collection",
 
-  banner4Image: "/assets/banners/hero-velvet-v2.jpg",
-  banner4Tag: "WINTER EDIT",
-  banner4Title: "Winter Wear",
-  banner4Subtitle: "Velvet & marina shawls",
-  banner4BtnText: "Shop Winter",
-  banner4Link: "/shop?category=winter-collection",
+  banner4Image: "/assets/banners/hero-chiffon-v2.jpg",
+  banner4Tag: "TAUHEED TEXTILE",
+  banner4Title: "Women's Collection",
+  banner4Subtitle: "Lawn, chiffon & silk",
+  banner4BtnText: "Explore Women",
+  banner4Link: "/shop?category=chiffon-formal",
 
   // 11. Editorial Showcase (After Runway Reels)
   showEditorialShowcase: true,
