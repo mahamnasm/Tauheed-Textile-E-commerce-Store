@@ -432,7 +432,7 @@ export function buildAdminOrderHtmlEmail(payload: AdminOrderEmailPayload): {
 
     <!-- FOOTER -->
     <div style="background-color: #F8F5F0; padding: 16px; text-align: center; font-size: 11px; color: #8A7E73; border-top: 1px solid #E7E1D8;">
-      Tauheed Textile Store Dispatch Notification • Shop G10 New Qurtaba Market, Bahadurabad, Karachi • Orders Hotline: 0340 0262732
+      Tauheed Textile Store Dispatch Notification • Shop G22 New Qurtaba Market, Bahadurabad, Karachi • Orders Hotline: 0340 0262732
     </div>
 
   </div>
@@ -672,7 +672,7 @@ export function buildCustomerOrderHtmlEmail(payload: AdminOrderEmailPayload): {
 
     <!-- FOOTER -->
     <div style="background-color: #F8F5F0; padding: 20px; text-align: center; font-size: 11px; color: #8A7E73; border-top: 1px solid #E7E1D8;">
-      Tauheed Textile • Shop G10 New Qurtaba Market, Bahadurabad, Karachi<br>
+      Tauheed Textile • Shop G22 New Qurtaba Market, Bahadurabad, Karachi<br>
       WhatsApp Hotline: 0340 0262732 • 100% Authentic Pakistani Designer Fashion
     </div>
 

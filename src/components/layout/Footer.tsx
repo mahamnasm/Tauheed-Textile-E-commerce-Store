@@ -307,7 +307,7 @@ export default function Footer({ initialSettings }: FooterProps) {
                     className="text-[#7A6652] hover:text-[#171717] hover:underline flex items-start gap-1 pt-0.5 leading-snug"
                   >
                     <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#34A853]" />
-                    <span>Shop G10, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi</span>
+                    <span>Shop G22, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi</span>
                   </a>
                 </li>
               </ul>
@@ -393,7 +393,7 @@ export default function Footer({ initialSettings }: FooterProps) {
                   className="text-xs text-[#7A6652] hover:text-[#171717] hover:underline flex items-start gap-1 pt-0.5 leading-snug"
                 >
                   <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#34A853]" />
-                  <span>Shop G10, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi</span>
+                  <span>Shop G22, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi</span>
                 </a>
               </li>
             </ul>

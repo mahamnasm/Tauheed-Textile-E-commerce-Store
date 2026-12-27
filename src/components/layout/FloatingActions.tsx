@@ -197,7 +197,7 @@ export default function FloatingActions({ initialSettings }: FloatingActionsProp
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-[#E8DEC8]">
                 <MapPin className="w-4 h-4 text-[#E5A93C] shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
-                  <strong>Karachi Outlet:</strong> Shop G10, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi.
+                  <strong>Karachi Outlet:</strong> Shop G22, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi.
                 </span>
               </div>
 

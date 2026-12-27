@@ -226,7 +226,7 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   showWhatsappCommunity: true,
   contactPhone: "0340 0262732",
   contactEmail: "care@tauheedtextile.com",
-  contactAddress: "Tauheed Textile, Shop G10, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi",
+  contactAddress: "Tauheed Textile, Shop G22, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad, Karachi",
   operatingHours: "Monday - Saturday: 1:00 PM - 9:00 PM PKT",
 
   // 8. Social Media Channels
