@@ -243,7 +243,7 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   newsletterSubtitle: "Receive private previews of limited edition seasonal drops, runway access, and private boutique sales.",
 
   // 10. Hero Banners (Direction C — Minimalist Studio Strip)
-  banner1Image: "/assets/banners/banner-sale.jpg",
+  banner1Image: "/assets/banners/hero-sale-v2.jpg",
   banner1Tag: "LIMITED OFFER",
   banner1SaleBadge: "",
   banner1Title: "New Year Sale 2027",
@@ -251,21 +251,21 @@ export const DEFAULT_SITE_SETTINGS: SiteLayoutSettings = {
   banner1BtnText: "Shop the Sale",
   banner1Link: "/shop?category=sale",
 
-  banner2Image: "/assets/banners/banner-lawn.jpg",
+  banner2Image: "/assets/banners/hero-lawn-v2.jpg",
   banner2Tag: "SEASONAL EDIT",
   banner2Title: "New Arrivals",
   banner2Subtitle: "Fresh unstitched lawn & chiffon",
   banner2BtnText: "Shop New In",
   banner2Link: "/shop?isNewArrival=true",
 
-  banner3Image: "/assets/banners/banner-chiffon.jpg",
+  banner3Image: "/assets/banners/hero-chiffon-v2.jpg",
   banner3Tag: "TAUHEED TEXTILE",
   banner3Title: "Women's Collection",
   banner3Subtitle: "Lawn, chiffon & silk",
   banner3BtnText: "Explore Women",
   banner3Link: "/shop?category=chiffon-formal",
 
-  banner4Image: "/assets/banners/banner-velvet.jpg",
+  banner4Image: "/assets/banners/hero-velvet-v2.jpg",
   banner4Tag: "WINTER EDIT",
   banner4Title: "Winter Wear",
   banner4Subtitle: "Velvet & marina shawls",
