@@ -18,11 +18,20 @@ interface FooterProps {
   initialSettings?: SiteLayoutSettings;
 }
 
-type AccordionKey = "collections" | "care" | "concierge";
+type AccordionKey = "collections" | "care" | "concierge" | "newsletter";
 
 export default function Footer({ initialSettings }: FooterProps) {
   const pathname = usePathname();
-  const [openSection, setOpenSection] = useState<AccordionKey | null>(null);
+  const [openSection, setOpenSection] = useState<AccordionKey | null>("newsletter");
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || !newsletterEmail.includes("@")) return;
+    setSubscribed(true);
+    setNewsletterEmail("");
+  };
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -313,12 +322,64 @@ export default function Footer({ initialSettings }: FooterProps) {
               </ul>
             )}
           </div>
+
+          {/* 4. Never Miss a Drop (Newsletter) */}
+          <div>
+            <button
+              type="button"
+              onClick={() => toggleSection("newsletter")}
+              aria-expanded={openSection === "newsletter"}
+              className="w-full py-3.5 flex items-center justify-between text-left cursor-pointer"
+            >
+              <span className="text-sm font-semibold tracking-wide text-[#9A7028]">
+                Never Miss a Drop
+              </span>
+              {openSection === "newsletter" ? (
+                <Minus className="w-4 h-4 text-[#7A6652]" />
+              ) : (
+                <Plus className="w-4 h-4 text-[#7A6652]" />
+              )}
+            </button>
+            {openSection === "newsletter" && (
+              <div className="pb-5 space-y-3">
+                <p className="text-xs text-[#4A4036] leading-relaxed">
+                  Be the first to shop new arrivals and get notified when sold-out designs are back in stock.
+                </p>
+                {subscribed ? (
+                  <p className="text-xs font-semibold text-[#128C7E]">
+                    Thank you! You are subscribed for new drop alerts.
+                  </p>
+                ) : (
+                  <form
+                    onSubmit={handleSubscribe}
+                    className="flex items-center rounded-full border border-[#C8BFB3] bg-[#FAF8F5] p-1 pl-4"
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      placeholder="Your email address"
+                      aria-label="Email address"
+                      className="w-full bg-transparent text-xs text-[#171717] placeholder:text-[#8E857B] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-full bg-[#171717] hover:bg-[#2D2620] text-[#FAF8F5] px-5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Subscribe
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Desktop Compact 3-Column Layout (All links visible, compact height) */}
+        {/* Desktop Compact 4-Column Layout (All links visible + Never Miss a Drop) */}
         <div className="hidden md:grid md:grid-cols-12 gap-8 pt-6">
-          {/* SHOP (5 cols, 2-col inner list so it stays short) */}
-          <div className="md:col-span-5">
+          {/* SHOP (4 cols) */}
+          <div className="md:col-span-4">
             <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
               Shop Collections
             </h3>
@@ -340,8 +401,8 @@ export default function Footer({ initialSettings }: FooterProps) {
             </ul>
           </div>
 
-          {/* CUSTOMER CARE (3 cols) */}
-          <div className="md:col-span-3">
+          {/* CUSTOMER CARE (2 cols) */}
+          <div className="md:col-span-2">
             <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
               Customer Care
             </h3>
@@ -356,8 +417,8 @@ export default function Footer({ initialSettings }: FooterProps) {
             </ul>
           </div>
 
-          {/* CONCIERGE & TIMINGS (4 cols) */}
-          <div className="md:col-span-4">
+          {/* CONCIERGE & TIMINGS (3 cols) */}
+          <div className="md:col-span-3">
             <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
               Store Hours &amp; Concierge
             </h3>
@@ -397,6 +458,42 @@ export default function Footer({ initialSettings }: FooterProps) {
                 </a>
               </li>
             </ul>
+          </div>
+
+          {/* NEVER MISS A DROP (3 cols) */}
+          <div className="md:col-span-3">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
+              Never Miss a Drop
+            </h3>
+            <p className="text-xs text-[#4A4036] leading-relaxed mb-3">
+              Be the first to shop new arrivals and get notified when sold-out designs are back in stock.
+            </p>
+            {subscribed ? (
+              <p className="text-xs font-semibold text-[#128C7E]">
+                Thank you! You are subscribed for new drop alerts.
+              </p>
+            ) : (
+              <form
+                onSubmit={handleSubscribe}
+                className="flex items-center rounded-full border border-[#C8BFB3] bg-[#FAF8F5] p-1 pl-4"
+              >
+                <input
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Your email address"
+                  aria-label="Email address"
+                  className="w-full bg-transparent text-xs text-[#171717] placeholder:text-[#8E857B] focus:outline-none min-w-0"
+                />
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-full bg-[#171717] hover:bg-[#2D2620] text-[#FAF8F5] px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Subscribe
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>
