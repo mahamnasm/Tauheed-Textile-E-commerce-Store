@@ -15,14 +15,15 @@ const getCachedShopCategories = unstable_cache(
         id: true,
         name: true,
         slug: true,
+        image: true,
         subcategories: {
           orderBy: { displayOrder: "asc" },
-          select: { id: true, name: true, slug: true, categoryId: true },
+          select: { id: true, name: true, slug: true, image: true, categoryId: true },
         },
       },
     });
   },
-  ["shop-categories-list"],
+  ["shop-categories-list-v2"],
   { revalidate: 60 }
 );
 
