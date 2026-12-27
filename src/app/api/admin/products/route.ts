@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/dbRetry";
 import { requireAdmin } from "@/lib/requireAdmin";
 import { internalError, jsonError } from "@/lib/http";
 import { generateProductSeoAeo } from "@/lib/seoAeo";
@@ -173,12 +174,16 @@ export async function POST(req: NextRequest) {
     }
 
     // Auto-generate SEO & AEO metadata if omitted
-    const categoryRecord = categoryId
-      ? await prisma.category.findUnique({ where: { id: categoryId }, select: { name: true } })
-      : null;
-    const subcategoryRecord = subcategoryId
-      ? await prisma.subcategory.findUnique({ where: { id: subcategoryId }, select: { name: true } })
-      : null;
+    const [categoryRecord, subcategoryRecord] = await withDbRetry(() =>
+      Promise.all([
+        categoryId
+          ? prisma.category.findUnique({ where: { id: categoryId }, select: { name: true } })
+          : Promise.resolve(null),
+        subcategoryId
+          ? prisma.subcategory.findUnique({ where: { id: subcategoryId }, select: { name: true } })
+          : Promise.resolve(null),
+      ])
+    );
     const resolvedFabric =
       typeof fabric === "string" && fabric.trim()
         ? fabric.trim()
@@ -192,7 +197,8 @@ export async function POST(req: NextRequest) {
       basePrice: safeBasePrice,
     });
 
-    const product = await prisma.product.create({
+    const product = await withDbRetry(() =>
+      prisma.product.create({
       data: {
         title,
         slug: finalSlug,
@@ -272,7 +278,7 @@ export async function POST(req: NextRequest) {
           ],
         },
       },
-    });
+    }));
 
     await triggerAutoSeoAndIndexing({
       paths: [`/product/${product.slug}`],
@@ -286,6 +292,9 @@ export async function POST(req: NextRequest) {
     }
     if (code === "P2003") {
       return jsonError("Selected category, subcategory, or collection is invalid or no longer exists.", 400);
+    }
+    if (code === "P1001" || code === "P1002" || code === "P1008" || code === "P2024") {
+      return jsonError("Database is waking up or temporarily busy. Please tap Create Product again in a moment.", 503);
     }
     return internalError("POST /api/admin/products error:", err);
   }
