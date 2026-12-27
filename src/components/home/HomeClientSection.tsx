@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/shop/ProductCard";
 import QuickViewModal from "@/components/shop/QuickViewModal";
 import SectionHeading from "@/components/home/SectionHeading";
@@ -96,6 +98,23 @@ export default function HomeClientSection({
             onQuickView={(p) => setQuickViewProduct(p)}
           />
         ))}
+      </div>
+
+      {/* View All Pill Button */}
+      <div className="mt-10 flex justify-center">
+        <Link
+          href={
+            activeTab === "new"
+              ? "/shop?isNewArrival=true"
+              : activeTab === "bestseller"
+              ? "/shop?isBestSeller=true"
+              : "/shop"
+          }
+          className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#171717] px-7 py-2.5 text-sm font-medium text-[#171717] hover:bg-[#171717] hover:text-white transition-all"
+        >
+          <span>View All</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
 
       {/* Quick View Modal */}

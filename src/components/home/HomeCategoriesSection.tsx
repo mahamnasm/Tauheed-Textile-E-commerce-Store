@@ -146,9 +146,10 @@ export default function HomeCategoriesSection({
         <div className="flex items-center justify-end gap-3 mt-4">
           <Link
             href="/shop"
-            className="text-xs uppercase tracking-wider font-bold text-[#171717] hover:text-[#7A6652] transition-colors underline mr-2"
+            className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#171717] px-6 py-2 text-xs sm:text-sm font-medium text-[#171717] hover:bg-[#171717] hover:text-white transition-all mr-1"
           >
-            View All ({displayCollections.length})
+            <span>View All</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
           <button
             onClick={() => scroll("left")}
