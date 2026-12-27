@@ -18,6 +18,7 @@ import {
   Sparkles
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { uploadAdminMediaFile } from "@/lib/clientUpload";
 import UniversalVideoPlayer from "@/components/common/UniversalVideoPlayer";
 import { parseVideoUrl } from "@/lib/videoUtils";
 
@@ -106,18 +107,7 @@ export default function AdminReelsClientView({
     const toastId = toast.loading("Uploading runway video from your device...");
 
     try {
-      const formData = new FormData();
-      formData.append("files", file);
-
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
-
-      const uploadedUrl = data.url || data.urls?.[0];
+      const uploadedUrl = await uploadAdminMediaFile(file);
       setVideoUrl(uploadedUrl);
       setActivePreviewVideo(uploadedUrl);
       if (!reelTitle && selectedProduct) {

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck, Truck, RotateCcw, Clock, Scissors, CheckCircle2, Lock, FileText } from "lucide-react";
 
-export default function PolicyPage({ params }: { params: { slug: string } }) {
-  const { slug } = params;
+export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
 
   const policies: Record<string, { title: string; subtitle: string; content: React.ReactNode }> = {
     shipping: {

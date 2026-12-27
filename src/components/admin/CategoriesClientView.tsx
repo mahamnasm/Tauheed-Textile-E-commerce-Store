@@ -16,6 +16,7 @@ import {
   Upload
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { uploadAdminMediaFile } from "@/lib/clientUpload";
 
 interface SubcategoryItem {
   id: string;
@@ -56,18 +57,10 @@ export default function CategoriesClientView({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingCatImg(true);
-    const formData = new FormData();
-    formData.append("files", file);
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const json = await res.json();
-      if (res.ok && json.success && (json.url || json.urls?.[0])) {
-        const url = json.url || json.urls[0];
-        setCatImage(url);
-        toast.success("Category photo uploaded from gallery!");
-      } else {
-        toast.error(json.error || "Failed to upload image");
-      }
+      const url = await uploadAdminMediaFile(file);
+      setCatImage(url);
+      toast.success("Category photo uploaded from gallery!");
     } catch (err: any) {
       toast.error(err.message || "Upload error");
     } finally {

@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { uploadAdminMediaFile, uploadAdminMediaFiles } from "@/lib/clientUpload";
+import InlineCategorySelector, { type CategoryOptionItem } from "@/components/admin/InlineCategorySelector";
 import { 
   Plus, 
   Download, 
@@ -63,12 +65,17 @@ export default function AdminProductsClientView({
 
   // Dynamic local state for immediate reactive UI updates
   const [productList, setProductList] = useState<any[]>(products);
+  const [categoryList, setCategoryList] = useState<CategoryOptionItem[]>(categories);
   const [collectionsList, setCollectionsList] = useState<any[]>(collections);
 
   // Sync props if changed
   React.useEffect(() => {
     setProductList(products);
   }, [products]);
+
+  React.useEffect(() => {
+    setCategoryList(categories);
+  }, [categories]);
 
   React.useEffect(() => {
     setCollectionsList(collections);
@@ -264,30 +271,17 @@ export default function AdminProductsClientView({
     setUploadingPC(true);
     setUploadProgress(`Uploading ${files.length} image(s) from your PC...`);
 
-    const formData = new FormData();
-    for (let i = 0; i < files.length; i++) {
-      formData.append("files", files[i]);
-    }
-
     try {
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const json = await res.json();
-      if (res.ok && json.success && json.urls) {
-        setImages((prev) => [...prev, ...json.urls]);
-        if (!sku.trim()) {
-          setSku(generateArticleSku(categoryId, title));
-        }
-        setUploadProgress(`Successfully uploaded ${json.urls.length} photo(s) from your PC!`);
-        toast.success(`Uploaded ${json.urls.length} photo(s)!`);
-        setTimeout(() => setUploadProgress(""), 4000);
-      } else {
-        toast.error(json.error || "Failed to upload files from PC.");
+      const urls = await uploadAdminMediaFiles(files);
+      setImages((prev) => [...prev, ...urls]);
+      if (!sku.trim()) {
+        setSku(generateArticleSku(categoryId, title));
       }
+      setUploadProgress(`Successfully uploaded ${urls.length} photo(s) from your PC!`);
+      toast.success(`Uploaded ${urls.length} photo(s)!`);
+      setTimeout(() => setUploadProgress(""), 4000);
     } catch (err: any) {
+      setUploadProgress("");
       toast.error(err.message || "Failed to upload files from PC.");
     } finally {
       setUploadingPC(false);
@@ -300,23 +294,10 @@ export default function AdminProductsClientView({
     if (!file) return;
 
     setUploadingVideo(true);
-    const formData = new FormData();
-    formData.append("files", file);
-
     try {
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const json = await res.json();
-      if (res.ok && json.success && (json.url || json.urls?.[0])) {
-        const uploaded = json.url || json.urls[0];
-        setVideoUrl(uploaded);
-        toast.success("Runway video uploaded successfully!");
-      } else {
-        toast.error(json.error || "Failed to upload video.");
-      }
+      const uploaded = await uploadAdminMediaFile(file);
+      setVideoUrl(uploaded);
+      toast.success("Runway video uploaded successfully!");
     } catch (err: any) {
       toast.error(err.message || "Failed to upload video.");
     } finally {
@@ -374,6 +355,8 @@ export default function AdminProductsClientView({
         throw new Error("Please add at least one product image.");
       }
 
+      const selectedCatName = categoryList.find((c) => c.id === categoryId)?.name;
+      const resolvedFabric = selectedCatName || fabric.trim() || "Signature Textile";
       const finalSku = sku.trim() || generateArticleSku(categoryId, title);
       const res = await fetch("/api/admin/products", {
         method: "POST",
@@ -384,7 +367,7 @@ export default function AdminProductsClientView({
           barcode: barcode || null,
           videoUrl: videoUrl || null,
           runwayReelUrl: videoUrl || null,
-          fabric,
+          fabric: resolvedFabric,
           workType: "",
           pieceCount,
           weight: parseFloat(weight) || 1.0,
@@ -561,22 +544,14 @@ export default function AdminProductsClientView({
   };
 
   const handleReplaceEditImage = async (index: number, file: File) => {
-    const formData = new FormData();
-    formData.append("files", file);
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const json = await res.json();
-      if (res.ok && json.success && (json.url || json.urls?.[0])) {
-        const newUrl = json.url || json.urls[0];
-        setEditImages((prev) => {
-          const copy = [...prev];
-          copy[index] = newUrl;
-          return copy;
-        });
-        toast.success(`Photo #${index + 1} updated!`);
-      } else {
-        toast.error(json.error || "Failed to replace photo");
-      }
+      const newUrl = await uploadAdminMediaFile(file);
+      setEditImages((prev) => {
+        const copy = [...prev];
+        copy[index] = newUrl;
+        return copy;
+      });
+      toast.success(`Photo #${index + 1} updated!`);
     } catch (err: any) {
       toast.error(err.message || "Upload error");
     }
@@ -589,23 +564,14 @@ export default function AdminProductsClientView({
     setUploadingEditPC(true);
     setUploadEditProgress(`Uploading ${files.length} photo(s)...`);
 
-    const formData = new FormData();
-    for (let i = 0; i < files.length; i++) {
-      formData.append("files", files[i]);
-    }
-
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const json = await res.json();
-      if (res.ok && json.success && json.urls) {
-        setEditImages((prev) => [...prev, ...json.urls]);
-        setUploadEditProgress(`Added ${json.urls.length} photo(s) to gallery!`);
-        toast.success(`Added ${json.urls.length} photo(s) to gallery!`);
-        setTimeout(() => setUploadEditProgress(""), 4000);
-      } else {
-        toast.error(json.error || "Failed to upload photo");
-      }
+      const urls = await uploadAdminMediaFiles(files);
+      setEditImages((prev) => [...prev, ...urls]);
+      setUploadEditProgress(`Added ${urls.length} photo(s) to gallery!`);
+      toast.success(`Added ${urls.length} photo(s) to gallery!`);
+      setTimeout(() => setUploadEditProgress(""), 4000);
     } catch (err: any) {
+      setUploadEditProgress("");
       toast.error(err.message || "Failed to upload photo");
     } finally {
       setUploadingEditPC(false);
@@ -618,19 +584,10 @@ export default function AdminProductsClientView({
     if (!file) return;
 
     setUploadingEditVideo(true);
-    const formData = new FormData();
-    formData.append("files", file);
-
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const json = await res.json();
-      if (res.ok && json.success && (json.url || json.urls?.[0])) {
-        const uploaded = json.url || json.urls[0];
-        setEditVideoUrl(uploaded);
-        toast.success("Video replaced successfully!");
-      } else {
-        toast.error(json.error || "Failed to upload video");
-      }
+      const uploaded = await uploadAdminMediaFile(file);
+      setEditVideoUrl(uploaded);
+      toast.success("Video replaced successfully!");
     } catch (err: any) {
       toast.error(err.message || "Upload error");
     } finally {
@@ -826,19 +783,10 @@ export default function AdminProductsClientView({
     if (!file) return;
 
     setUploadingColBanner(true);
-    const formData = new FormData();
-    formData.append("files", file);
-
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const json = await res.json();
-      if (res.ok && json.success && (json.url || json.urls?.[0])) {
-        const url = json.url || json.urls[0];
-        setColBanner(url);
-        toast.success("Collection banner uploaded!");
-      } else {
-        toast.error(json.error || "Failed to upload banner");
-      }
+      const url = await uploadAdminMediaFile(file);
+      setColBanner(url);
+      toast.success("Collection banner uploaded!");
     } catch (err: any) {
       toast.error(err.message || "Upload failed");
     } finally {
@@ -1278,40 +1226,29 @@ export default function AdminProductsClientView({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                  <div>
-                    <label className="block font-bold text-brand-900 mb-1">Category *</label>
-                    <select
-                      value={editCategoryId}
-                      onChange={(e) => {
-                        setEditCategoryId(e.target.value);
-                        setEditSubcategoryId("");
-                      }}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-medium text-brand-950"
-                    >
-                      <option value="">None (Uncategorized)</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <InlineCategorySelector
+                    mode="category"
+                    label="Category"
+                    value={editCategoryId}
+                    onChange={(newCatId) => {
+                      setEditCategoryId(newCatId);
+                      setEditSubcategoryId("");
+                    }}
+                    options={categoryList}
+                    emptyOptionLabel="None (Uncategorized)"
+                    onCategoriesUpdated={setCategoryList}
+                  />
 
-                  <div>
-                    <label className="block font-bold text-brand-900 mb-1">Subcategory</label>
-                    <select
-                      value={editSubcategoryId}
-                      onChange={(e) => setEditSubcategoryId(e.target.value)}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-medium text-brand-950"
-                    >
-                      <option value="">None (Main Category Only)</option>
-                      {categories.find((c) => c.id === editCategoryId)?.subcategories?.map((sub: any) => (
-                        <option key={sub.id} value={sub.id}>
-                          {sub.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <InlineCategorySelector
+                    mode="subcategory"
+                    label="Subcategory"
+                    value={editSubcategoryId}
+                    onChange={setEditSubcategoryId}
+                    options={categoryList.find((c) => c.id === editCategoryId)?.subcategories || []}
+                    parentCategoryId={editCategoryId}
+                    emptyOptionLabel="None (Main Category Only)"
+                    onCategoriesUpdated={setCategoryList}
+                  />
 
                   <div>
                     <label className="block font-bold text-brand-900 mb-1">Barcode / EAN</label>
@@ -1358,18 +1295,7 @@ export default function AdminProductsClientView({
                   <Tag className="w-4 h-4 text-gold-600" /> Fabric & Specifications
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-bold text-brand-900 mb-1">Fabric Type *</label>
-                    <input
-                      type="text"
-                      required
-                      value={editFabric}
-                      onChange={(e) => setEditFabric(e.target.value)}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 text-brand-950 font-medium"
-                    />
-                  </div>
-
+                <div className="grid grid-cols-1 gap-4">
                   <div>
                     <label className="block font-bold text-brand-900 mb-1">Piece Count</label>
                     <select
@@ -1512,7 +1438,7 @@ export default function AdminProductsClientView({
                     <input
                       id="edit-gallery-upload-top"
                       type="file"
-                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      accept="image/*"
                       multiple
                       disabled={uploadingEditPC}
                       onChange={handleEditPCFileUpload}
@@ -2540,39 +2466,29 @@ export default function AdminProductsClientView({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block font-bold text-brand-900 mb-1">Category *</label>
-                    <select
-                      value={categoryId}
-                      onChange={(e) => {
-                        setCategoryId(e.target.value);
-                        setSubcategoryId("");
-                      }}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-medium text-brand-950"
-                    >
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <InlineCategorySelector
+                    mode="category"
+                    label="Category"
+                    value={categoryId}
+                    onChange={(newCatId) => {
+                      setCategoryId(newCatId);
+                      setSubcategoryId("");
+                    }}
+                    options={categoryList}
+                    emptyOptionLabel="None (Uncategorized)"
+                    onCategoriesUpdated={setCategoryList}
+                  />
 
-                  <div>
-                    <label className="block font-bold text-brand-900 mb-1">Subcategory</label>
-                    <select
-                      value={subcategoryId}
-                      onChange={(e) => setSubcategoryId(e.target.value)}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50 font-medium text-brand-950"
-                    >
-                      <option value="">None (Main Category Only)</option>
-                      {categories.find((c) => c.id === categoryId)?.subcategories?.map((sub: any) => (
-                        <option key={sub.id} value={sub.id}>
-                          {sub.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <InlineCategorySelector
+                    mode="subcategory"
+                    label="Subcategory"
+                    value={subcategoryId}
+                    onChange={setSubcategoryId}
+                    options={categoryList.find((c) => c.id === categoryId)?.subcategories || []}
+                    parentCategoryId={categoryId}
+                    emptyOptionLabel="None (Main Category Only)"
+                    onCategoriesUpdated={setCategoryList}
+                  />
 
                   <div>
                     <label className="block font-bold text-brand-900 mb-1">Barcode / EAN (Optional)</label>
@@ -2619,19 +2535,7 @@ export default function AdminProductsClientView({
                   <Tag className="w-4 h-4 text-gold-600" /> Fabric & Workmanship
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-bold text-brand-900 mb-1">Fabric Type *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Pure Crinkle Chiffon & Silk"
-                      value={fabric}
-                      onChange={(e) => setFabric(e.target.value)}
-                      className="w-full p-3 border border-sand-300 rounded-xl bg-sand-50"
-                    />
-                  </div>
-
+                <div className="grid grid-cols-1 gap-4">
                   <div>
                     <label className="block font-bold text-brand-900 mb-1">Piece Count</label>
                     <select
@@ -2761,7 +2665,7 @@ export default function AdminProductsClientView({
                     <input
                       id="gallery-image-upload-top"
                       type="file"
-                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      accept="image/*"
                       multiple
                       disabled={uploadingPC}
                       onChange={handlePCFileUpload}

@@ -11,26 +11,27 @@ import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from "@/lib/adminSession";
 export const revalidate = 0;
 
 interface OrderConfirmationProps {
-  params: {
+  params: Promise<{
     orderNumber: string;
-  };
-  searchParams?: {
+  }>;
+  searchParams?: Promise<{
     t?: string;
-  };
+  }>;
 }
 
 export default async function OrderConfirmationPage({ params, searchParams }: OrderConfirmationProps) {
-  const { orderNumber } = params;
+  const { orderNumber } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
 
   // Access control: the page is only for the buyer (signed link token) or a logged-in admin.
   let isAdmin = false;
   try {
-    const adminToken = cookies().get(ADMIN_COOKIE_NAME)?.value;
+    const adminToken = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
     isAdmin = Boolean(await verifyAdminSessionToken(adminToken));
   } catch {
     isAdmin = false;
   }
-  if (!isAdmin && !verifyOrderAccessToken(orderNumber, searchParams?.t)) {
+  if (!isAdmin && !verifyOrderAccessToken(orderNumber, resolvedSearchParams?.t)) {
     notFound();
   }
 

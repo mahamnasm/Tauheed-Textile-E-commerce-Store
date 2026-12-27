@@ -10,13 +10,13 @@ import { generateProductSeoAeo } from "@/lib/seoAeo";
 export const revalidate = 120;
 
 interface ProductPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
-  const { slug } = params;
+  const { slug } = await params;
   let product: any = null;
   try {
     product = await prisma.product.findUnique({
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { slug } = params;
+  const { slug } = await params;
 
   let product: any = null;
   let relatedProducts: any[] = [];

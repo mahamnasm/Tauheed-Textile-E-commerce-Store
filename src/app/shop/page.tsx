@@ -27,7 +27,7 @@ const getCachedShopCategories = unstable_cache(
 );
 
 interface ShopPageProps {
-  searchParams: {
+  searchParams: Promise<{
     category?: string;
     subcategory?: string;
     search?: string;
@@ -40,7 +40,7 @@ interface ShopPageProps {
     isSale?: string;
     isFeatured?: string;
     pieces?: string;
-  };
+  }>;
 }
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
@@ -57,7 +57,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     isSale,
     isFeatured,
     pieces,
-  } = searchParams;
+  } = await searchParams;
 
   const whereClause: any = {
     inStock: true,

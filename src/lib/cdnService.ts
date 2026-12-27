@@ -20,6 +20,32 @@ export const DEFAULT_CDN_CONFIG: CdnConfig = {
   imgbbApiKey: "",
 };
 
+function getEnvCloudinaryConfig(): CdnConfig {
+  let envCloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
+  let envApiKey = process.env.CLOUDINARY_API_KEY || "";
+  let envApiSecret = process.env.CLOUDINARY_API_SECRET || "";
+
+  if (process.env.CLOUDINARY_URL) {
+    try {
+      const url = new URL(process.env.CLOUDINARY_URL);
+      envCloudName = url.host;
+      envApiKey = url.username;
+      envApiSecret = url.password;
+    } catch {
+      // Ignore URL parse error
+    }
+  }
+
+  return {
+    provider: (process.env.CDN_PROVIDER as CdnConfig["provider"]) || "AUTO",
+    cloudinaryCloudName: envCloudName,
+    cloudinaryApiKey: envApiKey,
+    cloudinaryApiSecret: envApiSecret,
+    cloudinaryUploadPreset: process.env.CLOUDINARY_UPLOAD_PRESET || "",
+    imgbbApiKey: process.env.IMGBB_API_KEY || "",
+  };
+}
+
 /**
  * Retrieve current CDN Configuration (DB settings prioritized, falling back to process.env)
  */
@@ -39,29 +65,15 @@ export async function getCdnConfig(): Promise<CdnConfig> {
     console.warn("Could not load admin_cdn_config from DB:", err);
   }
 
-  // Parse CLOUDINARY_URL if provided in format: cloudinary://api_key:api_secret@cloud_name
-  let envCloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
-  let envApiKey = process.env.CLOUDINARY_API_KEY || "";
-  let envApiSecret = process.env.CLOUDINARY_API_SECRET || "";
-
-  if (process.env.CLOUDINARY_URL) {
-    try {
-      const url = new URL(process.env.CLOUDINARY_URL);
-      envCloudName = url.host;
-      envApiKey = url.username;
-      envApiSecret = url.password;
-    } catch {
-      // Ignore URL parse error
-    }
-  }
+  const envConfig = getEnvCloudinaryConfig();
 
   return {
-    provider: dbConfig.provider || (process.env.CDN_PROVIDER as any) || "AUTO",
-    cloudinaryCloudName: dbConfig.cloudinaryCloudName || envCloudName,
-    cloudinaryApiKey: dbConfig.cloudinaryApiKey || envApiKey,
-    cloudinaryApiSecret: dbConfig.cloudinaryApiSecret || envApiSecret,
-    cloudinaryUploadPreset: dbConfig.cloudinaryUploadPreset || process.env.CLOUDINARY_UPLOAD_PRESET || "",
-    imgbbApiKey: dbConfig.imgbbApiKey || process.env.IMGBB_API_KEY || "",
+    provider: dbConfig.provider || envConfig.provider || "AUTO",
+    cloudinaryCloudName: dbConfig.cloudinaryCloudName || envConfig.cloudinaryCloudName,
+    cloudinaryApiKey: dbConfig.cloudinaryApiKey || envConfig.cloudinaryApiKey,
+    cloudinaryApiSecret: dbConfig.cloudinaryApiSecret || envConfig.cloudinaryApiSecret,
+    cloudinaryUploadPreset: dbConfig.cloudinaryUploadPreset || envConfig.cloudinaryUploadPreset,
+    imgbbApiKey: dbConfig.imgbbApiKey || envConfig.imgbbApiKey,
   };
 }
 
@@ -170,6 +182,7 @@ export async function uploadMediaToCdn(
     filename: string;
     mimeType: string;
     folder?: string;
+    requireCloudinary?: boolean;
   }
 ): Promise<{
   url: string;
@@ -177,6 +190,8 @@ export async function uploadMediaToCdn(
   size: number;
 }> {
   const config = await getCdnConfig();
+  const envConfig = getEnvCloudinaryConfig();
+  let lastCloudinaryError: string | null = null;
 
   // 1. Try Cloudinary if configured
   if (config.cloudinaryCloudName && (config.cloudinaryApiSecret || config.cloudinaryUploadPreset)) {
@@ -189,8 +204,41 @@ export async function uploadMediaToCdn(
         size: buffer.length,
       };
     } catch (err: any) {
-      console.error("[CDN] Cloudinary upload failed, checking fallback:", err?.message || err);
+      lastCloudinaryError = err?.message || String(err);
+      console.error("[CDN] Cloudinary upload failed:", lastCloudinaryError);
+
+      // If DB credentials were stale, retry using environment variables if they differ
+      const envHasCreds = Boolean(
+        envConfig.cloudinaryCloudName && (envConfig.cloudinaryApiSecret || envConfig.cloudinaryUploadPreset)
+      );
+      const envDiffers =
+        envConfig.cloudinaryCloudName !== config.cloudinaryCloudName ||
+        envConfig.cloudinaryApiKey !== config.cloudinaryApiKey ||
+        envConfig.cloudinaryApiSecret !== config.cloudinaryApiSecret;
+
+      if (envHasCreds && envDiffers) {
+        try {
+          const cdnUrl = await uploadToCloudinary(buffer, envConfig, options);
+          console.log(`[CDN] File uploaded to Cloudinary using env credentials: ${cdnUrl}`);
+          return {
+            url: cdnUrl,
+            provider: "CLOUDINARY",
+            size: buffer.length,
+          };
+        } catch (envErr: any) {
+          lastCloudinaryError = envErr?.message || String(envErr);
+          console.error("[CDN] Cloudinary env fallback also failed:", lastCloudinaryError);
+        }
+      }
     }
+  }
+
+  if (options.requireCloudinary) {
+    throw new Error(
+      lastCloudinaryError
+        ? `Cloudinary upload failed: ${lastCloudinaryError}`
+        : "Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+    );
   }
 
   // 2. Try ImgBB if configured
