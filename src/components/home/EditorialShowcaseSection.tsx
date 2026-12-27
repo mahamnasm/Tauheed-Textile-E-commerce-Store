@@ -110,7 +110,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
                 quality={95}
                 loading="eager"
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                className="object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 

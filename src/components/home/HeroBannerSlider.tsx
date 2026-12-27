@@ -119,7 +119,8 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="relative w-full h-[65vh] sm:h-[75vh] lg:h-[84vh] min-h-[460px]">
+      {/* Responsive Aspect Container: full 16:9 on mobile so all models fit without horizontal cropping; editorial hero height on desktop */}
+      <div className="relative w-full aspect-[16/9] sm:aspect-auto sm:h-[68vh] lg:h-[80vh] sm:min-h-[460px]">
         {banners.map((banner, index) => {
           const isActive = index === currentIndex;
           return (
@@ -129,7 +130,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
                 isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
               }`}
             >
-              {/* Background Model Photo - Crisp and clearly visible! */}
+              {/* Background Model Photo - Full widescreen visible on mobile, full-bleed on desktop */}
               <Image
                 src={banner.image}
                 alt={banner.title}
@@ -140,29 +141,24 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
                 sizes="100vw"
               />
 
-              {/* Soft light ivory gradient on mobile bottom only; desktop left wall is already sunlit ivory */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5]/95 via-[#FAF8F5]/45 to-transparent sm:bg-gradient-to-r sm:from-[#FAF8F5]/85 sm:via-[#FAF8F5]/20 sm:to-transparent" />
+              {/* Desktop/Tablet Overlay only (on mobile, text sits cleanly below the photo so nothing crops or covers models) */}
+              <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#FAF8F5]/85 via-[#FAF8F5]/20 to-transparent" />
 
-              {/* Clean Minimal Editorial Text Overlay on Left Sunlit Ivory Wall */}
-              <div className="absolute inset-0 flex items-end sm:items-center pb-12 sm:pb-0">
-                <div className="max-w-7xl w-full mx-auto px-14 sm:px-20 lg:px-24">
-                  <div className="max-w-sm space-y-2.5 sm:space-y-3">
-                    {/* Minimal Kicker */}
-                    <span className="block text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-[#7A6652]">
+              <div className="hidden sm:flex absolute inset-0 items-center">
+                <div className="max-w-7xl w-full mx-auto px-16 lg:px-24">
+                  <div className="max-w-sm space-y-3">
+                    <span className="block text-[11px] font-semibold tracking-[0.24em] uppercase text-[#7A6652]">
                       {banner.tag}
                     </span>
 
-                    {/* Headline */}
-                    <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#171717] tracking-tight leading-[1.08]">
+                    <h2 className="font-serif text-4xl lg:text-5xl font-bold text-[#171717] tracking-tight leading-[1.08]">
                       {banner.title}
                     </h2>
 
-                    {/* Minimal Subtitle */}
-                    <p className="text-[#4A433C] text-xs sm:text-sm font-sans max-w-xs line-clamp-2">
+                    <p className="text-[#4A433C] text-sm font-sans max-w-xs line-clamp-2">
                       {banner.subtitle}
                     </p>
 
-                    {/* Minimal Outlined Editorial CTA Button */}
                     <div className="pt-2">
                       <Link
                         href={banner.link}
@@ -182,21 +178,21 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
         {/* Prev / Next Arrows */}
         <button
           onClick={goToPrev}
-          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-[#171717] flex items-center justify-center transition-all border border-[#E7E1D8] shadow-sm focus:outline-none"
+          className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-[#171717] flex items-center justify-center transition-all border border-[#E7E1D8] shadow-sm focus:outline-none"
           aria-label="Previous Slide"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
         <button
           onClick={goToNext}
-          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-[#171717] flex items-center justify-center transition-all border border-[#E7E1D8] shadow-sm focus:outline-none"
+          className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-[#171717] flex items-center justify-center transition-all border border-[#E7E1D8] shadow-sm focus:outline-none"
           aria-label="Next Slide"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
-        {/* Slide Indicators / Dots */}
-        <div className="absolute bottom-5 left-0 right-0 z-20 flex items-center justify-center gap-2">
+        {/* Desktop Slide Indicators / Dots */}
+        <div className="hidden sm:flex absolute bottom-5 left-0 right-0 z-20 items-center justify-center gap-2">
           {banners.map((_, idx) => (
             <button
               key={idx}
@@ -211,6 +207,45 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
           ))}
         </div>
       </div>
+
+      {/* Mobile Clean Ivory Caption Strip (Automatically fits every phone width with zero photo cropping) */}
+      {(() => {
+        const active = banners[currentIndex] || banners[0];
+        return (
+          <div className="sm:hidden bg-[#FAF8F5] px-5 pt-4 pb-5 border-b border-[#E7E1D8] flex flex-col items-center text-center space-y-2">
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#7A6652]">
+              {active.tag}
+            </span>
+            <h2 className="font-serif text-2xl font-bold text-[#171717] tracking-tight leading-tight">
+              {active.title}
+            </h2>
+            <p className="text-[#4A433C] text-xs font-sans max-w-xs">
+              {active.subtitle}
+            </p>
+            <div className="pt-1">
+              <Link
+                href={active.link}
+                className="inline-flex items-center gap-2 px-6 py-2.5 border border-[#171717] text-[#171717] active:bg-[#171717] active:text-[#FAF8F5] text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors"
+              >
+                <span>{active.btnText}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="flex items-center justify-center gap-2 pt-2">
+              {banners.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setCurrentIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    currentIndex === idx ? "w-5 bg-[#171717]" : "w-1.5 bg-[#171717]/25"
+                  }`}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 }
