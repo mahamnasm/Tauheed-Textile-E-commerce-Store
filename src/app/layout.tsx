@@ -103,6 +103,26 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`scroll-smooth ${plusJakarta.variable} ${playfair.variable}`}>
       <head>
+        {/* Google Tag (GTM / GA4) */}
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <>
+            <script
+              async
+              src={
+                process.env.NEXT_PUBLIC_GA_ID.startsWith("GTM-")
+                  ? `https://www.googletagmanager.com/gtm.js?id=${process.env.NEXT_PUBLIC_GA_ID}`
+                  : `https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`
+              }
+            />
+            <script
+              id="google-tag-init"
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} window.gtag = gtag; gtag('js', new Date()); gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', { page_path: window.location.pathname });`,
+              }}
+            />
+          </>
+        )}
+
         {/* Google reCAPTCHA v3 — bot protection on checkout & forms */}
         {process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
           <script
@@ -142,9 +162,8 @@ export default async function RootLayout({
           <CookieConsent />
         </CartProvider>
 
-        {/* Consent-gated Analytics & Live Chat (GA4, Clarity, Tawk.to) */}
+        {/* Consent-gated Analytics & Live Chat (Clarity, Tawk.to) */}
         <ConsentGatedAnalytics
-          gaId={process.env.NEXT_PUBLIC_GA_ID}
           clarityId={process.env.NEXT_PUBLIC_CLARITY_ID}
           tawkPropertyId={process.env.NEXT_PUBLIC_TAWKTO_PROPERTY_ID}
           tawkWidgetId={process.env.NEXT_PUBLIC_TAWKTO_WIDGET_ID}
