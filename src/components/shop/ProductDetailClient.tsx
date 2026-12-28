@@ -28,6 +28,7 @@ import {
   Zap
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { trackAddToCart, trackViewItem } from "@/lib/analytics";
 import ProductCard from "./ProductCard";
 import UniversalVideoPlayer from "@/components/common/UniversalVideoPlayer";
 import FloatingRunwayReel from "./FloatingRunwayReel";
@@ -67,6 +68,15 @@ export default function ProductDetailClient({
       setProductPageUrl(window.location.href);
     }
   }, []);
+
+  useEffect(() => {
+    trackViewItem({
+      item_id: product.sku || product.id,
+      item_name: product.title,
+      price: product.salePrice || product.basePrice || 0,
+      item_category: product.category?.name,
+    });
+  }, [product.id, product.sku, product.title, product.salePrice, product.basePrice, product.category?.name]);
 
   const finalProductUrl =
     productPageUrl ||
@@ -123,6 +133,13 @@ export default function ProductDetailClient({
       },
       quantity
     );
+    trackAddToCart({
+      item_id: product.sku || product.id,
+      item_name: product.title,
+      price: effectivePrice,
+      quantity,
+      item_category: product.category?.name,
+    });
   };
 
   const handleAddToCart = () => {

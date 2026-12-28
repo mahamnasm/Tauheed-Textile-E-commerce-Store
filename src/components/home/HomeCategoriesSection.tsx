@@ -25,7 +25,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-new-in",
     name: "New In 2026",
     slug: "new-in-2026",
-    href: "/shop?isNewArrival=true",
+    href: "/collections/new-arrivals",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1795035242/tauheed-textile/products/sfa5kjiprwdgkdevnuuj.jpg",
     badge: "Just Arrived",
   },
@@ -33,7 +33,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-lawn-summer",
     name: "Lawn & Summer",
     slug: "lawn-summer",
-    href: "/shop?category=lawn-summer",
+    href: "/collections/lawn-summer",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796561569/tauheed-textile/products/giamj3cxzmxqomesfefl.jpg",
     badge: "Pure Cotton",
   },
@@ -41,7 +41,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-lawn-formals",
     name: "Lawn Formals",
     slug: "lawn-formals",
-    href: "/shop?category=lawn-formals",
+    href: "/collections/lawn-formals",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796563563/tauheed-textile/products/wtvki3slllxff2yufa2l.jpg",
     badge: "Festive Lawn",
   },
@@ -49,7 +49,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-chiffon-formal",
     name: "Chiffon & Formal",
     slug: "chiffon-formal",
-    href: "/shop?category=chiffon-formal",
+    href: "/collections/chiffon-formal",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796557468/tauheed-textile/products/sc5phnoaobzi15iwetzz.jpg",
     badge: "Hand Embellished",
   },
@@ -57,7 +57,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-silk",
     name: "Silk Collection",
     slug: "silk",
-    href: "/shop?category=silk",
+    href: "/collections/silk",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1798375043/tauheed-textile/products/rrsvnmypy8k3khuxit6a.jpg",
     badge: "Raw & Medium Silk",
   },
@@ -65,7 +65,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-net-formals",
     name: "Net Formals",
     slug: "net-formals",
-    href: "/shop?category=net-formals",
+    href: "/collections/net-formals",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796564090/tauheed-textile/products/wfvzujnjcicl8rluligc.jpg",
     badge: "Luxury Net",
   },
@@ -73,7 +73,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-organza-formals",
     name: "Organza Formals",
     slug: "organza-formals",
-    href: "/shop?category=organza-formals",
+    href: "/collections/organza-formals",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796566376/tauheed-textile/products/qhdbddn6sajppvc9cgdr.jpg",
     badge: "Zardozi Work",
   },
@@ -81,7 +81,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-bridal-maxies",
     name: "Bridal Maxies",
     slug: "bridal-maxies",
-    href: "/shop?category=bridal-maxies",
+    href: "/collections/bridal-maxies",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1793010483/tauheed-textile/products/e9he8t6xarl6qhfcdyrp.jpg",
     badge: "Royal Couture",
   },
@@ -89,7 +89,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-saries",
     name: "Sarees",
     slug: "saries",
-    href: "/shop?category=saries",
+    href: "/collections/saries",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796557979/tauheed-textile/products/x8kjci21qrrq0noqb478.jpg",
     badge: "Graceful Drapes",
   },
@@ -97,7 +97,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-winter-collection",
     name: "Winter Collection",
     slug: "winter-collection",
-    href: "/shop?category=winter-collection",
+    href: "/collections/winter-collection",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796559376/tauheed-textile/products/o5y0dkvsexd2k2y1ytbp.jpg",
     badge: "Velvet & Pashmina",
   },
@@ -105,7 +105,7 @@ export const STORE_FEATURED_COLLECTIONS = [
     id: "col-sale",
     name: "Sale & Clearance",
     slug: "sale",
-    href: "/shop?category=sale",
+    href: "/collections/sale",
     image: "https://res.cloudinary.com/nidk4xo1/image/upload/v1796556788/tauheed-textile/products/zc3cgvnz6yj2u5ul4ryr.jpg",
     badge: "Up to 50% Off",
     isSale: true,
@@ -184,9 +184,10 @@ export default function HomeCategoriesSection({
               src={cat.image}
               alt={cat.name}
               fill
-              quality={95}
+              quality={80}
+              loading="lazy"
               className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-              sizes="(max-width: 640px) 420px, 480px"
+              sizes="(max-width: 640px) 220px, 260px"
             />
 
             {/* Gradient Overlay */}
@@ -210,9 +211,9 @@ export default function HomeCategoriesSection({
               <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#E7E1D8] block mb-0.5 opacity-90">
                 Collection
               </span>
-              <h3 className="font-serif font-bold text-white text-sm sm:text-base tracking-wide drop-shadow leading-snug">
+              <p className="font-serif font-bold text-white text-sm sm:text-base tracking-wide drop-shadow leading-snug">
                 {cat.name}
-              </h3>
+              </p>
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/80 group-hover:text-white mt-1 transition-colors">
                 Explore <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform text-gold-400" />
               </span>

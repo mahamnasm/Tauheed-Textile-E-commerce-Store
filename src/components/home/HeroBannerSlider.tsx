@@ -36,7 +36,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
       title: settings?.banner1Title || "New Year Sale 2027",
       subtitle: settings?.banner1Subtitle || "Up to 30% off",
       btnText: settings?.banner1BtnText || "Shop the Sale",
-      link: settings?.banner1Link || "/shop?category=sale",
+      link: settings?.banner1Link || "/collections/sale",
       alignment: "left",
     },
     {
@@ -46,7 +46,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
       title: settings?.banner2Title || "New Arrivals",
       subtitle: settings?.banner2Subtitle || "Fresh unstitched lawn & chiffon",
       btnText: settings?.banner2BtnText || "Shop Now",
-      link: settings?.banner2Link || "/shop?isNewArrival=true",
+      link: settings?.banner2Link || "/collections/new-arrivals",
       alignment: "left",
     },
     {
@@ -56,7 +56,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
       title: settings?.banner3Title || "Luxury Velvet Collection",
       subtitle: settings?.banner3Subtitle || "Hand-embellished winter velvet & shawls",
       btnText: settings?.banner3BtnText || "Shop Now",
-      link: settings?.banner3Link || "/shop?category=winter-collection",
+      link: settings?.banner3Link || "/collections/winter-collection",
       alignment: "left",
     },
     {
@@ -66,7 +66,7 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
       title: settings?.banner4Title || "Women's Collection",
       subtitle: settings?.banner4Subtitle || "Lawn, chiffon & silk",
       btnText: settings?.banner4BtnText || "Explore Women",
-      link: settings?.banner4Link || "/shop?category=chiffon-formal",
+      link: settings?.banner4Link || "/collections/chiffon-formal",
       alignment: "left",
     },
   ];
@@ -136,7 +136,8 @@ export default function HeroBannerSlider({ settings }: HeroBannerSliderProps) {
                 alt={banner.title}
                 fill
                 priority={index === 0}
-                quality={95}
+                loading={index === 0 ? "eager" : "lazy"}
+                quality={85}
                 className="object-cover object-top sm:object-center"
                 sizes="100vw"
               />

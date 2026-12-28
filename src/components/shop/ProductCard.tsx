@@ -119,6 +119,8 @@ export default function ProductCard({
             src={isHovered ? hoverImage : primaryImage}
             alt={title}
             fill
+            quality={80}
+            loading="lazy"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
           />
@@ -228,9 +230,9 @@ export default function ProductCard({
             {fabric}
           </span>
           <Link href={`/product/${slug}`} className="block transition-colors">
-            <h3 className="font-serif font-semibold text-sm text-[#171717] line-clamp-2 mt-0.5 leading-snug">
+            <p className="font-serif font-semibold text-sm text-[#171717] line-clamp-2 mt-0.5 leading-snug">
               {title}
-            </h3>
+            </p>
           </Link>
 
           {/* Pricing */}

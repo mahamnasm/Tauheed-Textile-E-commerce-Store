@@ -172,6 +172,44 @@ export default async function ProductPage({ params }: ProductPageProps) {
     ],
   };
 
+  const breadcrumbItems = [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: siteUrl,
+    },
+    ...(product.category
+      ? [
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: product.category.name,
+            item: `${siteUrl}/collections/${product.category.slug}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.title,
+            item: productUrl,
+          },
+        ]
+      : [
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: product.title,
+            item: productUrl,
+          },
+        ]),
+  ];
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems,
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <script
@@ -181,6 +219,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <ProductDetailClient 
         product={product} 

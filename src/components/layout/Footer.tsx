@@ -46,17 +46,17 @@ export default function Footer({ initialSettings }: FooterProps) {
   const formattedWa = waNumber.replace(/[^0-9]/g, "");
 
   const shopLinks = [
-    { href: "/shop?isNewArrival=true", label: "New In 2026" },
-    { href: "/shop?category=lawn-summer", label: "Lawn & Summer" },
-    { href: "/shop?category=lawn-formals", label: "Lawn Formals" },
-    { href: "/shop?category=chiffon-formal", label: "Chiffon & Formal" },
-    { href: "/shop?category=silk", label: "Silk Collection" },
-    { href: "/shop?category=net-formals", label: "Net Formals" },
-    { href: "/shop?category=organza-formals", label: "Organza Formals" },
-    { href: "/shop?category=bridal-maxies", label: "Bridal Maxies" },
-    { href: "/shop?category=saries", label: "Sarees" },
-    { href: "/shop?category=winter-collection", label: "Winter Collection" },
-    { href: "/shop?category=sale", label: "Sale & Clearance", isSale: true },
+    { href: "/collections/new-arrivals", label: "New In 2026" },
+    { href: "/collections/lawn-summer", label: "Lawn & Summer" },
+    { href: "/collections/lawn-formals", label: "Lawn Formals" },
+    { href: "/collections/chiffon-formal", label: "Chiffon & Formal" },
+    { href: "/collections/silk", label: "Silk Collection" },
+    { href: "/collections/net-formals", label: "Net Formals" },
+    { href: "/collections/organza-formals", label: "Organza Formals" },
+    { href: "/collections/bridal-maxies", label: "Bridal Maxies" },
+    { href: "/collections/saries", label: "Sarees" },
+    { href: "/collections/winter-collection", label: "Winter Collection" },
+    { href: "/collections/sale", label: "Sale & Clearance", isSale: true },
   ];
 
   const careLinks = [
@@ -380,9 +380,9 @@ export default function Footer({ initialSettings }: FooterProps) {
         <div className="hidden md:grid md:grid-cols-12 gap-8 pt-6">
           {/* SHOP (4 cols) */}
           <div className="md:col-span-4">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
               Shop Collections
-            </h3>
+            </p>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
               {shopLinks.map((item) => (
                 <li key={item.href}>
@@ -403,9 +403,9 @@ export default function Footer({ initialSettings }: FooterProps) {
 
           {/* CUSTOMER CARE (2 cols) */}
           <div className="md:col-span-2">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
               Customer Care
-            </h3>
+            </p>
             <ul className="space-y-1.5 text-xs">
               {careLinks.map((item) => (
                 <li key={item.href}>
@@ -419,9 +419,9 @@ export default function Footer({ initialSettings }: FooterProps) {
 
           {/* CONCIERGE & TIMINGS (3 cols) */}
           <div className="md:col-span-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
               Store Hours &amp; Concierge
-            </h3>
+            </p>
             <ul className="space-y-1.5 text-xs">
               <li>
                 <span className="text-[#171717] font-semibold">Store Hours: </span>
@@ -462,9 +462,9 @@ export default function Footer({ initialSettings }: FooterProps) {
 
           {/* NEVER MISS A DROP (3 cols) */}
           <div className="md:col-span-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#9A7028] mb-3">
               Never Miss a Drop
-            </h3>
+            </p>
             <p className="text-xs text-[#4A4036] leading-relaxed mb-3">
               Be the first to shop new arrivals and get notified when sold-out designs are back in stock.
             </p>

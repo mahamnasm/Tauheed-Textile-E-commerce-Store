@@ -16,6 +16,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
+      url: `${baseUrl}/collections/new-arrivals`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/collections/sale`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/shop`,
       lastModified: new Date(),
       changeFrequency: "daily",
@@ -93,7 +105,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     const categoryRoutes: MetadataRoute.Sitemap = categories.map((c) => ({
-      url: `${baseUrl}/shop?category=${c.slug}`,
+      url: `${baseUrl}/collections/${c.slug}`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.7,

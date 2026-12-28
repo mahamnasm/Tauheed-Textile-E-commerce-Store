@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
 import { 
   ShieldCheck, 
   Truck, 
@@ -177,6 +178,21 @@ export default function CheckoutPage() {
       setProvince(found.province);
     }
   };
+
+  const hasTrackedBeginCheckout = useRef(false);
+  useEffect(() => {
+    if (hasTrackedBeginCheckout.current || cart.length === 0) return;
+    hasTrackedBeginCheckout.current = true;
+    trackBeginCheckout(
+      cart.map((item) => ({
+        item_id: item.productId,
+        item_name: item.productTitle,
+        price: item.price,
+        quantity: item.quantity,
+      })),
+      cartSubtotal
+    );
+  }, [cart, cartSubtotal]);
 
   // Restore saved customer details for repeat checkout autofill
   useEffect(() => {
@@ -363,6 +379,18 @@ export default function CheckoutPage() {
       if (!res.ok) {
         throw new Error(data.error || "Order placement failed");
       }
+
+      trackPurchase({
+        transaction_id: data.orderNumber,
+        value: grandTotal,
+        shipping: shippingFee + codTax,
+        items: cart.map((item) => ({
+          item_id: item.productId,
+          item_name: item.productTitle,
+          price: item.price,
+          quantity: item.quantity,
+        })),
+      });
 
       clearCart();
       router.push(data.confirmationPath || `/order-confirmation/${data.orderNumber}`);

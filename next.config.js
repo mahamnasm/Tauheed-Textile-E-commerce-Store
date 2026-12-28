@@ -67,6 +67,40 @@ const nextConfig = {
     }
     return config;
   },
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.tauheedtextile.pk' }],
+        destination: 'https://tauheedtextile.pk/:path*',
+        statusCode: 301,
+      },
+      {
+        source: '/shop',
+        has: [{ type: 'query', key: 'category', value: '(?<slug>[a-z0-9-]+)' }],
+        destination: '/collections/:slug',
+        statusCode: 301,
+      },
+      {
+        source: '/shop',
+        has: [{ type: 'query', key: 'isNewArrival', value: 'true' }],
+        destination: '/collections/new-arrivals',
+        statusCode: 301,
+      },
+      {
+        source: '/shop',
+        has: [{ type: 'query', key: 'isBestSeller', value: 'true' }],
+        destination: '/collections/bestsellers',
+        statusCode: 301,
+      },
+      {
+        source: '/shop',
+        has: [{ type: 'query', key: 'isFeatured', value: 'true' }],
+        destination: '/collections/featured',
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     return [
       {

@@ -154,7 +154,7 @@ export default async function HomePage() {
         },
       }));
 
-    videos = [...(fetchedVideos || []), ...productVideoReels];
+    videos = [...(fetchedVideos || []), ...productVideoReels].slice(0, 6);
   } catch (dbError) {
     console.warn("Database cold start / connection retry:", dbError);
   }
@@ -292,10 +292,73 @@ export default async function HomePage() {
     reviews = FALLBACK_REVIEWS;
   }
 
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Tauheed Textile",
+    url: "https://tauheedtextile.pk",
+    logo: "https://tauheedtextile.pk/assets/logo.png",
+    telephone: "+92-340-0262732",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Shop G22, New Qurtaba Market, Opposite Qurtaba Masjid, Bahadurabad",
+      addressLocality: "Karachi",
+      addressCountry: "PK",
+    },
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Tauheed Textile",
+    url: "https://tauheedtextile.pk",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: "https://tauheedtextile.pk/shop?search={search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://tauheedtextile.pk",
+      },
+    ],
+  };
+
   return (
     <div className="bg-[#F8F5F0] space-y-16 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+
       {/* 1. AUTO-MOVING 4-BANNER HERO (LIMELIGHT STYLE) */}
       <HeroBannerSlider settings={settings} />
+
+      {/* EDITORIAL SEO INTRO (H1) */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 text-center -mt-8">
+        <h1 className="font-serif text-xl sm:text-2xl md:text-3xl font-bold text-[#171717] tracking-tight">
+          Pakistani Lawn, Chiffon &amp; Luxury Pret for Women
+        </h1>
+        <p className="mt-2 text-xs sm:text-sm text-[#6B6259] max-w-2xl mx-auto">
+          Tauheed Textile brings authentic Pakistani lawn, embroidered chiffon, raw silk and unstitched collections with Cash on Delivery nationwide.
+        </p>
+      </section>
 
       {/* 2. CURATED CATEGORIES (HORIZONTAL SCROLLABLE LEFT TO RIGHT) */}
       {settings.showCategories && (
@@ -331,22 +394,22 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
             <div className="flex flex-col items-center">
               <Truck className="w-8 h-8 text-[#7A6652] mb-3" />
-              <h4 className="font-semibold text-sm text-[#171717]">COD &amp; 2% Off Advance</h4>
+              <p className="font-semibold text-sm text-[#171717]">COD &amp; 2% Off Advance</p>
               <p className="text-xs text-[#6B6259] mt-1">Bank Transfer &amp; EasyPaisa</p>
             </div>
             <div className="flex flex-col items-center">
               <Package className="w-8 h-8 text-[#7A6652] mb-3" />
-              <h4 className="font-semibold text-sm text-[#171717]">Nationwide Delivery</h4>
+              <p className="font-semibold text-sm text-[#171717]">Nationwide Delivery</p>
               <p className="text-xs text-[#6B6259] mt-1">5–7 Working Days</p>
             </div>
             <div className="flex flex-col items-center">
               <RotateCcw className="w-8 h-8 text-[#7A6652] mb-3" />
-              <h4 className="font-semibold text-sm text-[#171717]">7-Day Exchange</h4>
+              <p className="font-semibold text-sm text-[#171717]">7-Day Exchange</p>
               <p className="text-xs text-[#6B6259] mt-1">Hassle-Free Exchange</p>
             </div>
             <div className="flex flex-col items-center">
               <ShieldCheck className="w-8 h-8 text-[#7A6652] mb-3" />
-              <h4 className="font-semibold text-sm text-[#171717]">Authentic Fabric</h4>
+              <p className="font-semibold text-sm text-[#171717]">Authentic Fabric</p>
               <p className="text-xs text-[#6B6259] mt-1">100% Premium Quality</p>
             </div>
           </div>
@@ -357,7 +420,7 @@ export default async function HomePage() {
       {/* 7. CUSTOMER REVIEWS (SLIDABLE LEFT TO RIGHT) */}
       {settings.showReviews && reviews.length > 0 && (
         <HomeReviewsSlider
-          reviews={reviews}
+          reviews={reviews.slice(0, 6)}
           title={settings.reviewsTitle || "Customer Reviews"}
           subtitle="Trusted by women across Pakistan"
         />

@@ -1,17 +1,34 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
+import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import FloatingActions from "@/components/layout/FloatingActions";
-import CartDrawer from "@/components/cart/CartDrawer";
-import AbandonedCartRetention from "@/components/cart/AbandonedCartRetention";
-import AIStylistModal from "@/components/ai/AIStylistModal";
-import CookieConsent from "@/components/common/CookieConsent";
-import ConsentGatedAnalytics from "@/components/common/ConsentGatedAnalytics";
-import OneSignalInit from "@/components/common/OneSignalInit";
 import { Toaster } from "react-hot-toast";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+
+const CartDrawer = dynamic(() => import("@/components/cart/CartDrawer"), { ssr: false });
+const AbandonedCartRetention = dynamic(() => import("@/components/cart/AbandonedCartRetention"), { ssr: false });
+const FloatingActions = dynamic(() => import("@/components/layout/FloatingActions"), { ssr: false });
+const CookieConsent = dynamic(() => import("@/components/common/CookieConsent"), { ssr: false });
+const ConsentGatedAnalytics = dynamic(() => import("@/components/common/ConsentGatedAnalytics"), { ssr: false });
+const OneSignalInit = dynamic(() => import("@/components/common/OneSignalInit"), { ssr: false });
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -21,25 +38,28 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Tauheed Textile | Luxury Pakistani Lawn, Chiffon & Pret Fashion",
+    default: "Tauheed Textile | Pakistani Lawn, Chiffon & Pret",
     template: "%s | Tauheed Textile",
   },
-  description: "Experience exquisite Pakistani women's clothing by Tauheed Textile. Shop luxury lawn, embroidered chiffon, ready-to-wear pret, unstitched 3-piece suits and bridal wedding collections with nationwide Cash on Delivery.",
-  keywords: "Tauheed Textile, Pakistani Lawn 2026, Luxury Chiffon, Pakistani Pret, Unstitched Suits, Wedding Kalidar, Cash On Delivery Pakistan",
+  description:
+    "Shop Pakistani women's clothing at Tauheed Textile: lawn, embroidered chiffon, raw silk and unstitched collections. Cash on Delivery nationwide.",
+  keywords:
+    "Tauheed Textile, Pakistani Lawn, Embroidered Chiffon, Raw Silk, Unstitched Collections, Luxury Pret, Cash On Delivery Pakistan",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Tauheed Textile | Luxury Pakistani Haute Couture",
-    description: "Shop authentic luxury Pakistani lawn, embroidered chiffon, raw silk, and unstitched collections with nationwide Cash on Delivery.",
+    title: "Tauheed Textile | Pakistani Lawn, Chiffon & Pret",
+    description:
+      "Shop Pakistani women's clothing at Tauheed Textile: lawn, embroidered chiffon, raw silk and unstitched collections. Cash on Delivery nationwide.",
     url: siteUrl,
     siteName: "Tauheed Textile",
     images: [
       {
-        url: "/logo-calligraphy.png",
-        width: 600,
-        height: 800,
-        alt: "Tauheed Textile Logo Calligraphy",
+        url: "/assets/banners/hero-kw-sale.jpg",
+        width: 1280,
+        height: 720,
+        alt: "Tauheed Textile Pakistani Lawn, Chiffon & Pret",
       },
     ],
     locale: "en_PK",
@@ -47,9 +67,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tauheed Textile | Luxury Pakistani Fashion",
-    description: "Shop authentic luxury Pakistani lawn, embroidered chiffon, and unstitched collections.",
-    images: ["/logo-calligraphy.png"],
+    title: "Tauheed Textile | Pakistani Lawn, Chiffon & Pret",
+    description:
+      "Shop Pakistani women's clothing at Tauheed Textile: lawn, embroidered chiffon, raw silk and unstitched collections. Cash on Delivery nationwide.",
+    images: ["/assets/banners/hero-kw-sale.jpg"],
   },
   icons: {
     icon: [
@@ -80,19 +101,13 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
 
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className={`scroll-smooth ${plusJakarta.variable} ${playfair.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
         {/* Google reCAPTCHA v3 — bot protection on checkout & forms */}
         {process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
           <script
             src={`https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`}
-            async
+            defer
           />
         )}
       </head>

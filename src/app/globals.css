@@ -14,12 +14,12 @@
 body {
   color: #171717;
   background-color: #F8F5F0;
-  font-family: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, .font-serif {
-  font-family: 'Playfair Display', 'Cormorant Garamond', 'Cinzel', serif;
+  font-family: var(--font-serif), Georgia, serif;
 }
 
 /* Admin portal overrides — keep dark */

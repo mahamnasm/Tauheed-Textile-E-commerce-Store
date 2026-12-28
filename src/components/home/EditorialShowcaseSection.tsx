@@ -27,7 +27,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
       title: settings.editorial1Title || "New Year Sale 2027",
       subtitle: settings.editorial1Subtitle || "Up to 30% off",
       btnText: settings.editorial1BtnText || "Shop the Sale",
-      link: settings.editorial1Link || "/shop?category=sale",
+      link: settings.editorial1Link || "/collections/sale",
     },
     {
       image:
@@ -47,7 +47,7 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
       title: settings.editorial3Title || "Last Chance",
       subtitle: settings.editorial3Subtitle || "Ends 31 January 2027",
       btnText: settings.editorial3BtnText || "Shop Final Offers",
-      link: settings.editorial3Link || "/shop?category=sale",
+      link: settings.editorial3Link || "/collections/sale",
     },
   ];
 
@@ -70,8 +70,8 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
             src={featuredBanner.image}
             alt={featuredBanner.title}
             fill
-            quality={95}
-            loading="eager"
+            quality={80}
+            loading="lazy"
             sizes="(max-width: 1280px) 100vw, 1280px"
             className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
           />
@@ -81,9 +81,9 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-[#E8DFD3]">
               {featuredBanner.kicker}
             </span>
-            <h3 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight mt-2 leading-tight">
+            <p className="font-serif text-3xl sm:text-5xl font-bold tracking-tight mt-2 leading-tight">
               {featuredBanner.title}
-            </h3>
+            </p>
             <p className="font-serif italic text-sm sm:text-lg text-[#E8DFD3] mt-1.5 max-w-md">
               {featuredBanner.subtitle}
             </p>
@@ -107,8 +107,8 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
                 src={card.image}
                 alt={card.title}
                 fill
-                quality={95}
-                loading="eager"
+                quality={80}
+                loading="lazy"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
               />
@@ -118,9 +118,9 @@ export default function EditorialShowcaseSection({ settings }: EditorialShowcase
                 <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#E8DFD3]">
                   {card.kicker}
                 </span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight mt-1">
+                <p className="font-serif text-2xl sm:text-3xl font-bold tracking-tight mt-1">
                   {card.title}
-                </h3>
+                </p>
                 <p className="font-serif italic text-xs sm:text-sm text-[#E8DFD3] mt-1 line-clamp-2 max-w-sm">
                   {card.subtitle}
                 </p>
