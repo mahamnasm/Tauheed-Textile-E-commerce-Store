@@ -7,6 +7,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Toaster } from "react-hot-toast";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 
 const CartDrawer = dynamic(() => import("@/components/cart/CartDrawer"), { ssr: false });
 const AbandonedCartRetention = dynamic(() => import("@/components/cart/AbandonedCartRetention"), { ssr: false });
@@ -171,6 +172,9 @@ export default async function RootLayout({
 
         {/* Vercel Speed Insights */}
         <SpeedInsights />
+
+        {/* Vercel Web Analytics */}
+        <Analytics />
       </body>
     </html>
   );
