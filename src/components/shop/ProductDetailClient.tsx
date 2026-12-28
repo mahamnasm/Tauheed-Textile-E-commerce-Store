@@ -32,6 +32,7 @@ import { trackAddToCart, trackViewItem } from "@/lib/analytics";
 import ProductCard from "./ProductCard";
 import UniversalVideoPlayer from "@/components/common/UniversalVideoPlayer";
 import FloatingRunwayReel from "./FloatingRunwayReel";
+import CitySearchSelect from "@/components/common/CitySearchSelect";
 
 interface ProductDetailClientProps {
   product: any;
@@ -569,27 +570,18 @@ export default function ProductDetailClient({
 
           {/* Delivery Calculator */}
           <div className="p-4 rounded-xl bg-white border border-[#E7E1D8] shadow-sm space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#171717] flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="font-semibold text-[#171717] flex items-center gap-1.5 shrink-0">
                 <Truck className="w-4 h-4" /> Nationwide Delivery Timeline:
               </span>
-              <select
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                className="bg-[#F8F5F0] border border-[#E7E1D8] rounded px-2.5 py-1 text-xs text-[#171717] focus:outline-none"
-              >
-                <option value="Karachi">Karachi</option>
-                <option value="Lahore">Lahore</option>
-                <option value="Islamabad">Islamabad</option>
-                <option value="Rawalpindi">Rawalpindi</option>
-                <option value="Faisalabad">Faisalabad</option>
-                <option value="Multan">Multan</option>
-                <option value="Peshawar">Peshawar</option>
-                <option value="Sialkot">Sialkot</option>
-                <option value="Gujranwala">Gujranwala</option>
-                <option value="Quetta">Quetta</option>
-                <option value="Other">Other City</option>
-              </select>
+              <div className="w-44 sm:w-52">
+                <CitySearchSelect
+                  value={selectedCity}
+                  onChange={setSelectedCity}
+                  compact
+                  placeholder="Search city..."
+                />
+              </div>
             </div>
             <p className="text-sm text-[#6B6259]">
               Estimated delivery to <span className="font-bold text-[#171717]">{selectedCity}</span>: {getCityDeliveryEstimate(selectedCity)}. 

@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { PAKISTAN_CITIES } from "@/lib/pakistan-data";
+import CitySearchSelect from "@/components/common/CitySearchSelect";
 import { calculateShippingQuote, inferItemWeightKg, FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 
 export default function CheckoutPage() {
@@ -558,20 +559,12 @@ export default function CheckoutPage() {
                 <label className="block text-xs font-bold text-[#171717] mb-1">
                   City *
                 </label>
-                <select
-                  name="address-level2"
-                  autoComplete="address-level2"
+                <CitySearchSelect
                   value={city}
-                  onChange={(e) => handleCityChange(e.target.value)}
-                  className="w-full text-xs p-3 border border-[#E7E1D8] rounded-xl focus:outline-none focus:border-[#7A6652] bg-[#F8F5F0] font-medium"
-                >
-                  <option value="Karachi">Karachi (Sindh) — Flat Rs. 350</option>
-                  {PAKISTAN_CITIES.filter(c => c.name.toLowerCase() !== "karachi").map((c) => (
-                    <option key={c.name} value={c.name}>
-                      {c.name} ({c.province})
-                    </option>
-                  ))}
-                </select>
+                  onChange={handleCityChange}
+                  showShippingHint
+                  placeholder="Search city or town (e.g. Lahore, Mirpur)..."
+                />
               </div>
             </div>
 
